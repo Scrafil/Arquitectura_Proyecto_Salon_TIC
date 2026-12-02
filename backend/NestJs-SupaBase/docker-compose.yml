@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # Base de datos SQL PostgreSQL para el inventario del salón TIC
+  db:
+    image: postgres:15-alpine
+    container_name: tic_inventory_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-tic_admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-tic_password}
+      POSTGRES_DB: ${DB_NAME:-tic_inventory}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-tic_admin} -d ${DB_NAME:-tic_inventory}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # RabbitMQ para mensajería de eventos (préstamos, stock, devoluciones)
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: tic_inventory_rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-admin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-admin}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"      # AMQP protocol
+      - "${RABBITMQ_MANAGEMENT_PORT:-15672}:15672"  # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  rabbitmq_data:

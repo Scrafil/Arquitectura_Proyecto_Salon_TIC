@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arquitectura C4 — Salón TIC</title>
+  <style>
+    body { margin: 0; padding: 2rem; background: #101827; color: #e5e7eb; font: 16px system-ui, sans-serif; }
+    main { max-width: 1100px; margin: auto; } section { margin: 2rem 0; padding: 1.5rem; background: #1f2937; border-radius: 12px; }
+    .mermaid { overflow-x: auto; background: #fff; padding: 1rem; border-radius: 8px; color: #111827; }
+    small { color: #9ca3af; }
+  </style>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'default' });
+  </script>
+</head>
+<body><main>
+  <h1>Arquitectura del Gestor de Inventario — Salón TIC</h1>
+  <p>La SPA consume únicamente la API NestJS. La persistencia usa MySQL a través de los modelos TypeORM y sus repositorios.</p>
+  <section><h2>C1 — Contexto del sistema</h2><pre class="mermaid">flowchart LR
+      user[Persona usuaria / Administrador]
+      spa[Frontend SPA&lt;br/&gt;React + TypeScript]
+      api[Backend API&lt;br/&gt;NestJS + JWT/Passport]
+      provider[Modelo de persistencia&lt;br/&gt;TypeORM + MySQL]
+      broker[Mensajería opcional&lt;br/&gt;RabbitMQ]
+      user --&gt;|HTTPS| spa
+      spa --&gt;|REST JSON + JWT Bearer| api
+      api --&gt;|TypeORM| provider
+      api -.-&gt;|Eventos no críticos| broker</pre></section>
+<section><h2>C2 — Contenedores</h2><pre class="mermaid">flowchart TB
+      subgraph client[Cliente]
+        browser[React SPA&lt;br/&gt;Login, inventario, solicitudes]
+      end
+      subgraph server[Servidor de aplicación]
+        controllers[Controllers NestJS&lt;br/&gt;Adaptadores HTTP]
+        usecases[Servicios&lt;br/&gt;RBAC y reglas de negocio]
+        authPort[Puerto de auth&lt;br/&gt;UserRepositoryPort]
+        authAdapter[Adaptador de auth&lt;br/&gt;UserRepository TypeORM]
+        repositories[Repositorios TypeORM&lt;br/&gt;Préstamos / inventario / categorías]
+        controllers --&gt; usecases
+        usecases --&gt; authPort
+        authPort --&gt; authAdapter
+        usecases --&gt; repositories
+      end
+      db[Base SQL configurada]
+      mq[Adaptador RabbitMQ opcional]
+      browser --&gt;|HTTPS / JSON / JWT| controllers
+      authAdapter --&gt; db
+      repositories --&gt; db
+      usecases -.-&gt; mq</pre></section>
+  <small>Generado: 2026-12-02T15:05:58.199955+00:00. La arquitectura muestra la implementación actual, no una migración hipotética de proveedor.</small>
+</main></body></html>

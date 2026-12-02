@@ -1,0 +1,62 @@
+[
+  {
+    "id": "R-01",
+    "title": "Acoplamiento al proveedor de identidad o persistencia",
+    "description": "Lógica de negocio o frontend depende directamente de SDKs o modelos específicos del proveedor.",
+    "probability": "Media",
+    "impact": "Alto",
+    "mitigation": "Aislar proveedores con puertos/adaptadores NestJS y pruebas de contrato.",
+    "owner": "Backend",
+    "status": "Abierto"
+  },
+  {
+    "id": "R-02",
+    "title": "Escalación de privilegios",
+    "description": "El registro público o un DTO permite autoasignar el rol admin.",
+    "probability": "Media",
+    "impact": "Crítico",
+    "mitigation": "Asignar user en servidor, bootstrap administrativo controlado y pruebas e2e de RBAC.",
+    "owner": "Backend",
+    "status": "Mitigación implementada; validar en CI"
+  },
+  {
+    "id": "R-03",
+    "title": "Exposición de datos entre usuarios",
+    "description": "Endpoints de préstamos o serializadores exponen datos de otra cuenta o hashes de credenciales.",
+    "probability": "Media",
+    "impact": "Crítico",
+    "mitigation": "Filtrar por identidad autenticada, DTOs públicos sin credenciales y pruebas de aislamiento.",
+    "owner": "Backend",
+    "status": "Mitigación implementada; validar en CI"
+  },
+  {
+    "id": "R-04",
+    "title": "Stock inconsistente con operaciones concurrentes",
+    "description": "Solicitudes simultáneas pueden aprobar más unidades que las disponibles.",
+    "probability": "Media",
+    "impact": "Alto",
+    "mitigation": "Actualizar stock condicionalmente dentro de transacción y probar aprobación concurrente.",
+    "owner": "Backend",
+    "status": "En seguimiento"
+  },
+  {
+    "id": "R-05",
+    "title": "Dependencia externa no disponible",
+    "description": "Broker o proveedor de persistencia fuera de servicio afecta operaciones críticas.",
+    "probability": "Media",
+    "impact": "Alto",
+    "mitigation": "Health/readiness, timeouts e idempotencia; no perder consistencia al degradar mensajería.",
+    "owner": "Arquitectura",
+    "status": "Abierto"
+  },
+  {
+    "id": "R-06",
+    "title": "Carga de registro supera el umbral ATAM",
+    "description": "El umbral de registro concurrente aún no se ha medido de extremo a extremo contra MySQL.",
+    "probability": "Media",
+    "impact": "Alto",
+    "mitigation": "Usar bcrypt nativo asíncrono, consultas de unicidad en una ida a MySQL, pools dimensionados y medir p95/p99 con el runner ATAM sobre MySQL.",
+    "owner": "QA / Backend",
+    "status": "Pendiente de medición MySQL"
+  }
+]

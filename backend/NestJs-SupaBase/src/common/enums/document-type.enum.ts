@@ -1,0 +1,8 @@
+export enum DocumentType {
+  CITIZEN_ID = 'CC',
+  IDENTITY_CARD = 'TI',
+  CIVIL_REGISTRY = 'RC',
+  FOREIGNER_ID = 'CE',
+  PASSPORT = 'PA',
+  TEMPORARY_PROTECTION_PERMIT = 'PPT',
+}
