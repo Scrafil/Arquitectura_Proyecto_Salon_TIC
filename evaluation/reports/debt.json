@@ -1,27 +1,27 @@
 {
   "target": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM",
-  "files_analyzed": 123,
+  "files_analyzed": 119,
   "scan_errors": 0,
   "findings": [
     {
-      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\backend\\NestJs-SupaBase\\src\\auth\\auth.service.spec.ts",
-      "symbol": "describe",
-      "line": 12,
-      "complexity": 7,
-      "kind": "high-complexity"
-    },
-    {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\backend\\NestJs-SupaBase\\src\\auth\\auth.service.ts",
       "symbol": "login",
-      "line": 32,
+      "line": 38,
       "complexity": 7,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\backend\\NestJs-SupaBase\\src\\auth\\auth.service.ts",
       "symbol": "register",
-      "line": 64,
+      "line": 71,
       "complexity": 13,
+      "kind": "high-complexity"
+    },
+    {
+      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\backend\\NestJs-SupaBase\\src\\auth\\bootstrap-admin.service.ts",
+      "symbol": "onApplicationBootstrap",
+      "line": 27,
+      "complexity": 21,
       "kind": "high-complexity"
     },
     {
@@ -48,7 +48,7 @@
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\backend\\NestJs-SupaBase\\src\\rabbitmq\\consumers\\loan.consumer.ts",
       "symbol": "initRabbitMQ",
-      "line": 24,
+      "line": 21,
       "complexity": 10,
       "kind": "high-complexity"
     },
@@ -68,51 +68,79 @@
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\backend\\NestJs-SupaBase\\src\\services\\loan.service.ts",
-      "symbol": "loan",
+      "symbol": "quantity",
       "line": 37,
       "complexity": 14,
       "kind": "high-complexity"
     },
     {
+      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\backend\\NestJs-SupaBase\\src\\services\\loan.service.ts",
+      "symbol": "loan",
+      "line": 42,
+      "complexity": 14,
+      "kind": "high-complexity"
+    },
+    {
+      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\atam_performance_test.py",
+      "symbol": "generate_visual_report",
+      "line": 68,
+      "complexity": 6,
+      "kind": "high-complexity"
+    },
+    {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\atam_performance_test.py",
       "symbol": "main",
-      "line": 66,
-      "complexity": 9,
+      "line": 145,
+      "complexity": 10,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\generate_risk_register.py",
       "symbol": "main",
-      "line": 31,
+      "line": 316,
       "complexity": 8,
+      "kind": "high-complexity"
+    },
+    {
+      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\html_to_pptx.py",
+      "symbol": "add_table",
+      "line": 108,
+      "complexity": 7,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\metrics\\debt_scanner.py",
       "symbol": "remove_comments_and_strings",
-      "line": 62,
+      "line": 92,
       "complexity": 20,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\metrics\\debt_scanner.py",
       "symbol": "scan_typescript",
-      "line": 125,
+      "line": 155,
       "complexity": 9,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\metrics\\debt_scanner.py",
       "symbol": "run_scan",
-      "line": 180,
+      "line": 210,
       "complexity": 7,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\metrics\\debt_scanner.py",
+      "symbol": "_build_html_report",
+      "line": 239,
+      "complexity": 9,
+      "kind": "high-complexity"
+    },
+    {
+      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\metrics\\debt_scanner.py",
       "symbol": "main",
-      "line": 205,
-      "complexity": 7,
+      "line": 413,
+      "complexity": 14,
       "kind": "high-complexity"
     },
     {
@@ -123,52 +151,45 @@
       "kind": "high-complexity"
     },
     {
-      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\python_simulations\\run_all.py",
-      "symbol": "main",
-      "line": 20,
-      "complexity": 10,
+      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\specs\\test_api_acceptance.py",
+      "symbol": "local_environment",
+      "line": 14,
+      "complexity": 6,
       "kind": "high-complexity"
     },
     {
-      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\python_simulations\\test_atam_scenarios.py",
-      "symbol": "run_atam_scenarios",
+      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\specs\\test_api_acceptance.py",
+      "symbol": "request_json",
       "line": 28,
-      "complexity": 18,
+      "complexity": 7,
       "kind": "high-complexity"
     },
     {
-      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\python_simulations\\test_crud_coverage.py",
-      "symbol": "run_crud_validation",
-      "line": 82,
-      "complexity": 12,
+      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\specs\\test_api_acceptance.py",
+      "symbol": "setUpClass",
+      "line": 63,
+      "complexity": 8,
       "kind": "high-complexity"
     },
     {
-      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\python_simulations\\test_database_schema.py",
-      "symbol": "run_schema_validation",
-      "line": 41,
-      "complexity": 26,
+      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\specs\\test_api_acceptance.py",
+      "symbol": "test_auth_rbac_and_loan_lifecycle",
+      "line": 99,
+      "complexity": 28,
       "kind": "high-complexity"
     },
     {
-      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\python_simulations\\test_mvc_structure.py",
-      "symbol": "run_mvc_validation",
-      "line": 77,
-      "complexity": 18,
-      "kind": "high-complexity"
-    },
-    {
-      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\python_simulations\\test_rabbitmq_simulation.py",
-      "symbol": "run_rabbitmq_validation",
-      "line": 58,
-      "complexity": 9,
+      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\specs\\test_api_acceptance.py",
+      "symbol": "cleanup",
+      "line": 114,
+      "complexity": 28,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\components\\categories\\CategoryList.tsx",
       "symbol": "CategoryList",
-      "line": 7,
-      "complexity": 14,
+      "line": 8,
+      "complexity": 24,
       "kind": "high-complexity"
     },
     {
@@ -181,64 +202,64 @@
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\components\\inventory\\InventoryList.tsx",
       "symbol": "InventoryList",
-      "line": 10,
-      "complexity": 28,
+      "line": 12,
+      "complexity": 43,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\components\\inventory\\InventoryList.tsx",
       "symbol": "filtered",
-      "line": 48,
+      "line": 105,
       "complexity": 7,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\components\\loans\\LoanList.tsx",
       "symbol": "LoanList",
-      "line": 38,
-      "complexity": 32,
+      "line": 39,
+      "complexity": 34,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\components\\loans\\LoanList.tsx",
       "symbol": "loadPersons",
-      "line": 65,
+      "line": 67,
       "complexity": 6,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\components\\loans\\LoanList.tsx",
       "symbol": "availableItems",
-      "line": 69,
+      "line": 71,
+      "complexity": 6,
+      "kind": "high-complexity"
+    },
+    {
+      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\components\\loans\\LoanList.tsx",
+      "symbol": "selectedItem",
+      "line": 72,
       "complexity": 6,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\components\\loans\\LoanList.tsx",
       "symbol": "personMap",
-      "line": 70,
+      "line": 73,
       "complexity": 6,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\components\\loans\\LoanList.tsx",
       "symbol": "itemMap",
-      "line": 74,
+      "line": 77,
       "complexity": 6,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\components\\loans\\LoanList.tsx",
       "symbol": "filteredLoans",
-      "line": 78,
+      "line": 81,
       "complexity": 6,
-      "kind": "high-complexity"
-    },
-    {
-      "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\components\\persons\\PersonList.tsx",
-      "symbol": "PersonList",
-      "line": 7,
-      "complexity": 17,
       "kind": "high-complexity"
     },
     {
@@ -258,29 +279,29 @@
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\hooks\\useInventory.ts",
       "symbol": "useInventory",
-      "line": 10,
-      "complexity": 7,
+      "line": 11,
+      "complexity": 8,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\hooks\\useLoans.ts",
       "symbol": "useLoans",
       "line": 11,
-      "complexity": 12,
+      "complexity": 15,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\hooks\\usePersons.ts",
       "symbol": "usePersons",
-      "line": 10,
-      "complexity": 6,
+      "line": 11,
+      "complexity": 7,
       "kind": "high-complexity"
     },
     {
       "path": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\frontend\\src\\pages\\Dashboard.tsx",
       "symbol": "Dashboard",
-      "line": 23,
-      "complexity": 21,
+      "line": 24,
+      "complexity": 22,
       "kind": "high-complexity"
     },
     {
@@ -319,5 +340,7 @@
       "kind": "high-complexity"
     }
   ],
-  "finding_count": 45
+  "finding_count": 48,
+  "chart": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\reports\\debt\\debt_findings.png",
+  "html_report": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\reports\\debt\\debt_report.html"
 }

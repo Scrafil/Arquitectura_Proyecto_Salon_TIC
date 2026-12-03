@@ -1,7 +1,7 @@
 import { LoanList } from '@/components/loans/LoanList';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export function LoansPage() {
   return (
@@ -20,12 +20,6 @@ export function LoansPage() {
               </a>
             </Button>
           </Link>
-          <Button asChild>
-            <a href="#">
-              <Plus className="h-4 w-4" />
-              Nuevo préstamo
-            </a>
-          </Button>
         </div>
       </div>
       <LoanList />

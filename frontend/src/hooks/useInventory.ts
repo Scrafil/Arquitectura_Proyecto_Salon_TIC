@@ -1,5 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { inventoryApi, InventoryItem, CreateInventoryDto, UpdateInventoryDto, ApiError } from '@/services/api';
+import { useAuth } from '@/contexts/AuthContext';
 
 type State = {
   data: InventoryItem[];
@@ -8,6 +9,7 @@ type State = {
 };
 
 export function useInventory() {
+  const { isAuthenticated } = useAuth();
   const [state, setState] = useState<State>({ data: [], loading: false, error: null });
 
   const load = useCallback(async () => {
@@ -18,7 +20,7 @@ export function useInventory() {
     } catch (err: any) {
       setState((prev: State) => ({ ...prev, error: err, loading: false }));
     }
-  }, []);
+  }, [isAuthenticated]);
 
   const loadAvailable = useCallback(async () => {
     setState((prev: State) => ({ ...prev, loading: true, error: null }));
@@ -28,7 +30,14 @@ export function useInventory() {
     } catch (err: any) {
       setState((prev: State) => ({ ...prev, error: err, loading: false }));
     }
-  }, []);
+  }, [isAuthenticated]);
+
+  // Cargar datos automáticamente al montar y cuando cambie la autenticación
+  useEffect(() => {
+    if (isAuthenticated) {
+      load();
+    }
+  }, [isAuthenticated, load]);
 
   const create = useCallback(async (data: CreateInventoryDto) => {
     setState((prev: State) => ({ ...prev, loading: true, error: null }));

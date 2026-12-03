@@ -1,11 +1,11 @@
 {
   "requests": 100,
   "successful": 100,
-  "threshold_ms": 500.0,
+  "threshold_ms": 500,
   "successful_under_threshold": 0,
-  "average_ms": 856.293,
-  "p50_ms": 725.53,
-  "p95_ms": 1390.056,
-  "p99_ms": 1396.506,
-  "max_ms": 1398.868
+  "average_ms": 6022.357,
+  "p50_ms": 5998.808,
+  "p95_ms": 6124.745,
+  "p99_ms": 6126.798,
+  "max_ms": 6141.541
 }

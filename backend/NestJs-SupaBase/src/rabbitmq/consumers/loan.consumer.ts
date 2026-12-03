@@ -1,18 +1,15 @@
 import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import * as amqp from 'amqplib';
-import { InventoryService } from '../../services/inventory.service.js';
 
 /**
  * Consumidor de eventos de préstamos.
- * Escucha eventos de préstamo creado y devuelto para ajustar el stock disponible.
+ * Escucha eventos de préstamo creado y devuelto para registrarlos en los logs.
  */
 @Injectable()
 export class LoanConsumer implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(LoanConsumer.name);
   private connection: any = null;
   private channel: any = null;
-
-  constructor(private readonly inventoryService: InventoryService) {}
 
   async onModuleInit() {
     // Conectar a RabbitMQ en segundo plano sin bloquear el arranque de la API.
@@ -55,13 +52,12 @@ export class LoanConsumer implements OnModuleInit, OnModuleDestroy {
       }
     });
 
-    // Consumir préstamos devueltos -> incrementar stock
+    // El stock se actualiza dentro de la transacción del servicio de préstamos.
     this.channel.consume(queueReturned.queue, async (msg: any) => {
       if (msg) {
         try {
           const content = JSON.parse(msg.content.toString());
           this.logger.log(`Préstamo devuelto: ítem ${content.inventory_id}`);
-          await this.inventoryService.incrementAvailable(content.inventory_id, 1);
           this.channel?.ack(msg);
         } catch (error) {
           this.logger.error('Error procesando loan.returned', String(error));

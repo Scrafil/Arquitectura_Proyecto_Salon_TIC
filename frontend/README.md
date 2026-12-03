@@ -51,7 +51,7 @@ RabbitMQ es opcional y no es autoridad de stock. Al apagarlo, los cambios críti
 
 ### Tecnologías
 
-- **Backend:** NestJS, TypeScript, TypeORM, MySQL/MariaDB, JWT, Passport, bcrypt nativo, Vitest y Supertest.
+- **Backend:** NestJS, TypeScript, TypeORM, MySQL/MariaDB, JWT, Passport y bcrypt nativo.
 - **Frontend:** React 18, TypeScript, Vite, React Router, Axios, Tailwind CSS, Radix UI y Lucide.
 - **Evaluación:** Python 3, scripts de simulación, `matplotlib` para gráficas, CSV/JSON y HTML/Mermaid para C4.
 
@@ -67,7 +67,6 @@ backend/NestJs-SupaBase/
 ├── src/entities/             # Modelos MVC/TypeORM mapeados a MySQL
 ├── src/modules/              # Composición NestJS
 ├── src/migrations/           # Cambio incremental de esquema
-└── test/                     # E2E con base aislada
 frontend/src/
 ├── contexts/                 # Estado de sesión/roles
 ├── services/api.ts           # Cliente HTTP y endpoints
@@ -79,7 +78,8 @@ evaluation/
 ├── generate_c4.py
 ├── generate_risk_register.py
 ├── metrics/
-└── python_simulations/
+├── specs/                    # Specs Python estructurales y de aceptación HTTP
+└── reports/                  # Informes, datos y gráficos generados
 ```
 
 ## API principal
@@ -106,7 +106,7 @@ Swagger está disponible en `http://localhost:3000/api-docs`.
 - Node.js 20.19+ (Node 22.13+ recomendado) y npm.
 - MySQL 8+ o MariaDB compatible con `mysql2`; la API se configura exclusivamente para MySQL.
 - Python 3.10+ para los scripts de evaluación. En Windows, instala Python con `python.exe` en `PATH`; si usas el launcher de Windows, reemplaza `python` por `py -3` en los comandos.
-- RabbitMQ solo si se necesitan publicar eventos; no es necesario para desarrollo o pruebas e2e.
+- RabbitMQ solo si se necesitan publicar eventos; no es necesario para desarrollo ni para las specs.
 
 ## Instalación y configuración (PowerShell)
 
@@ -140,7 +140,7 @@ GRANT ALL PRIVILEGES ON tic_inventory_perf.* TO 'tic_app'@'127.0.0.1';
 - Configura `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` en `.env`. El usuario configurado en el driver debe usar un plugin de autenticación compatible con `mysql2` (por ejemplo, `mysql_native_password`); el plugin GSSAPI no es compatible con este cliente.
 - `DB_POOL_SIZE=64` limita el pool SQL. Los scripts de inicio fijan `UV_THREADPOOL_SIZE=128` antes de lanzar Node para permitir el hash bcrypt concurrente; establecer esta variable dentro del proceso llega demasiado tarde para configurar el pool de libuv.
 - Cambia `JWT_SECRET` por un valor aleatorio privado de al menos 32 caracteres. No uses el texto de ejemplo en producción ni lo subas al repositorio.
-- `E2E_DB_NAME=tic_inventory_test` es una base separada que las pruebas vacían entre casos. No configures ese nombre para la base que contenga datos reales.
+- `tic_inventory_test` es la base aislada para las specs HTTP; no la uses para datos reales.
 - Deja `RABBITMQ_DISABLED=true` para desarrollar sin broker. Para habilitarlo, establece `false` y proporciona credenciales propias.
 - `FRONTEND_ORIGIN` acepta uno o más orígenes separados por coma.
 
@@ -155,9 +155,6 @@ npm run migration:run
 El proyecto no incluye credenciales demo ni una contraseña de administrador predeterminada. Las credenciales de la cuenta existente dependen de la configuración local y no se pueden recuperar desde el hash almacenado en MySQL; consúltalas con quien aprovisionó esa cuenta. No publiques contraseñas ni datos personales en este README o en el repositorio.
 
 En desarrollo local, las credenciales configuradas para el bootstrap se consultan en `backend\NestJs-SupaBase\.env`, archivo ignorado por Git; el README intencionalmente no publica la contraseña.
-
-`BOOTSTRAP_ADMIN_EMAIL`=administrador@ejemplo.com
-`BOOTSTRAP_ADMIN_PASSWORD`=rLuLSvfFRpHrXLqLZGJdg6YG
 
 Para aprovisionar el administrador al iniciar la API, configura `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` y `BOOTSTRAP_ADMIN_DOCUMENT_NUMBER` en el archivo local `backend\NestJs-SupaBase\.env` (opcionalmente `BOOTSTRAP_ADMIN_DOCUMENT_TYPE`) antes de arrancarla. La contraseña debe ser alfanumérica, tener al menos 8 caracteres y se almacena como hash; para documento CC, el número debe contener solo dígitos. Completa las variables con credenciales privadas; no uses valores de ejemplo en producción.
 
@@ -186,9 +183,9 @@ npm run dev
 
 Abre el URL de Vite (normalmente `http://localhost:5173`). Para comprobar liveness y documentación, visita `http://localhost:3000/health` y `http://localhost:3000/api-docs`.
 
-### Entorno virtual Python para evaluación
+### Entorno virtual Python para evaluación y specs
 
-El backend es NestJS/Node.js y se ejecuta con `npm`; el entorno virtual Python se usa para los generadores y pruebas ATAM, no sustituye `node_modules`.
+El backend es NestJS/Node.js y se ejecuta con `npm`; Python ejecuta las specs, benchmarks y generadores de reportes, no sustituye `node_modules`.
 
 ```powershell
 # Desde la raíz ATAM; se crea una sola vez
@@ -207,138 +204,105 @@ python -m venv evaluation\.venv
 
 ## Pruebas y especificaciones
 
-Ejecuta cada comando desde la carpeta indicada. Los tests unitarios no necesitan base de datos. Los tests e2e requieren `tic_inventory_test` en MySQL, nunca deben usar la base de desarrollo/producción y desactivan RabbitMQ.
+Todas las specs automatizadas se ejecutan con Python. Las pruebas de API son pruebas de caja negra contra NestJS/MySQL; antes de iniciarlas, verifica que el backend esté conectado a `tic_inventory_test`. No las ejecutes contra desarrollo/producción. El runner crea datos identificables y los limpia al terminar.
 
-### 1. Pruebas unitarias del backend
+Desde PowerShell, inicializa el entorno virtual una sola vez (desde la raíz `ATAM`):
+
+```powershell
+python -m venv evaluation\.venv
+.\evaluation\.venv\Scripts\python.exe -m pip install -r evaluation\requirements.txt
+```
+
+#### Specs estructurales
+
+```powershell
+Set-Location evaluation
+.\.venv\Scripts\python.exe run_specs.py --suite architecture
+```
+
+Verifica estructura MVC, modelos TypeORM y MySQL exclusivo, migraciones, puerto de autenticación, operaciones de préstamos y arquitectura C4. No requiere que la API esté levantada.
+
+#### Specs de aceptación HTTP y RBAC
+
+Primero confirma que `tic_inventory_test` existe y está migrada. En la terminal del backend:
 
 ```powershell
 Set-Location backend\NestJs-SupaBase
-npm test
-```
-
-**Objetivo:** comprobar reglas aisladas de servicios/controladores. Las specs de `AuthService` cubren token, registro, rol por defecto, contraseña, tipos de documento, duplicados y credenciales incorrectas.  
-**Resultado esperado:** Vitest termina con código `0` y todas las pruebas pasan.
-
-### 2. Pruebas HTTP end-to-end del backend
-
-```powershell
-# Ejecutar una vez si tic_inventory_test aún no tiene esquema migrado
 $env:DB_NAME = 'tic_inventory_test'
 npm run migration:run
-Remove-Item Env:\DB_NAME
-
-npm run test:e2e
+npm run start:dev
 ```
 
-**Objetivo:** verificar el contrato real de NestJS y sus guards sobre MySQL, con un esquema dedicado definido por `E2E_DB_NAME`. Antes de ejecutarlos, verifica que `DB_NAME` no apunta a datos reales y que el usuario tenga permisos sobre el esquema de pruebas. Cada caso vacía sus tablas. Las specs comprueban:
-
-- Rutas privadas sin token (`401`) y ruta pública.
-- Registro sin fuga de hash y rechazo de escalación al rol admin.
-- Solicitudes pendientes no descuentan stock.
-- Usuario A ve sus solicitudes, no el listado global y no puede operar como admin.
-- Una aprobación consume stock y otra solicitud sobre la última unidad falla con `409`.
-- El listado administrativo no devuelve `password_hash`.
-- Un cambio de rol tiene efecto en el siguiente request incluso si se presenta un JWT anterior.
-
-**Resultado esperado:** todos los casos pasan; al terminar, los datos de test permanecen vacíos en el esquema dedicado y no se alteran otras bases.
-
-### 3. Verificación de tipos y build del backend
+Deja esa terminal abierta. En otra terminal, desde la raíz `ATAM`:
 
 ```powershell
+Set-Location evaluation
+.\.venv\Scripts\python.exe run_specs.py --suite api --confirm-test-db tic_inventory_test
+```
+
+El escenario comprueba login y rutas protegidas, registro de usuario aunque el cliente solicite rol admin, validaciones/duplicados y ausencia de fuga de hashes; también verifica permisos RBAC, privacidad de solicitudes, estados pendiente/aprobado/rechazado/devuelto, impacto del stock, falta de stock y cambios de rol con JWT anterior. La confirmación explícita evita ejecutar esta suite por accidente sin seleccionar la base de pruebas.
+
+Para ejecutar ambas suites juntas:
+
+```powershell
+.\.venv\Scripts\python.exe run_specs.py --suite all --confirm-test-db tic_inventory_test
+```
+
+Cada ejecución imprime los casos y el veredicto; genera `reports\specs\spec_results.json`, `spec_results.csv`, `spec_results.png` y `spec_report.html`. Un error de conexión, autenticación, limpieza o aserción aparece como fallo y devuelve código distinto de cero.
+
+#### Build y comprobación de tipos (Node/TypeScript)
+
+Son verificaciones complementarias; no son specs Python:
+
+```powershell
+# Backend
+Set-Location ..\backend\NestJs-SupaBase
 npx tsc --noEmit -p tsconfig.json
 npm run build
 
-```
-
-**Objetivo:** comprobar tipos y generar `dist/`.  
-**Resultado esperado:** ambos comandos terminan con código `0`. Si `nest build` falla por incompatibilidad de la CLI/Node del entorno, usa el type-check para aislar errores de TypeScript y revisa el mensaje del build.
-
-### 4. Build del frontend
-
-```powershell
+# Frontend
 Set-Location ..\..\frontend
 npm run build
 ```
 
-**Objetivo:** validar tipos React/TypeScript y generar la SPA de producción en `dist/`.  
-**Resultado esperado:** el comando finaliza correctamente e imprime el tamaño de los assets. El `package.json` declara `npm run lint`, pero el frontend no declara ESLint ni su configuración; ese comando actualmente falla y no se considera una verificación disponible.
+#### ATAM Performance — 100 registros concurrentes
 
-### 5. Simulaciones estructurales Python
-
-```powershell
-Set-Location ..\evaluation
-python python_simulations\run_all.py
-```
-
-**Objetivo y contenido:** runner que consolida cinco verificaciones estáticas:
-
-| Script | Qué comprueba | Qué no comprueba |
-|---|---|---|
-| `test_mvc_structure.py` | Archivos de controllers/services/repositories/modules/entities/DTOs | No ejecuta rutas |
-| `test_database_schema.py` | Entidades y columnas esperadas | No conecta ni migra una DB real |
-| `test_rabbitmq_simulation.py` | Declaración de exchanges/routing keys y flujo esperado | No requiere ni prueba un broker activo |
-| `test_crud_coverage.py` | Rutas esperadas de administración y registro | No prueba autorización HTTP |
-| `test_atam_scenarios.py` | Presencia de reglas/estructura asociadas a ATAM | No mide latencia real |
-
-**Resultado esperado:** cada script reporta `PASS`; si alguno falla, el runner termina con código distinto de cero.
-
-### 6. Carga ATAM de autenticación
-
-Inicia el backend apuntando a la base dedicada de rendimiento y ejecútalo contra ella:
+Usa una base separada `tic_inventory_perf`; cada registro crea una cuenta de prueba. En una terminal:
 
 ```powershell
-# Terminal 1: desde backend\NestJs-SupaBase; migrar primero si es la primera ejecución
+Set-Location backend\NestJs-SupaBase
 $env:DB_NAME = 'tic_inventory_perf'
 npm run migration:run
 npm run start:dev
-
-# Terminal 2: desde evaluation
-python atam_performance_test.py --scenario auth-register --base-url http://localhost:3000 --requests 100 --concurrency 100 --threshold-ms 500
 ```
 
-**Objetivo:** enviar 100 registros únicos a `/auth/register`, medir cada petición de extremo a extremo y comparar latencia con 500 ms.  
-**Resultado esperado:** JSON resumen con tasa de éxito, p50/p95/p99/máximo y cumplimiento del umbral; archivos `reports\atam\raw_results.csv` y `summary.json`. El comando devuelve `0` solo si los 100 registros son exitosos y todos están bajo el umbral; de lo contrario devuelve `1`.  
-**Importante:** cada registro crea una cuenta. No ejecutes carga en producción ni en una base compartida.
-
-**Medición local MySQL (2026-12-02):** 100/100 registros exitosos; promedio 856.293 ms, p50 725.530 ms, p95 1390.056 ms, p99 1396.506 ms, máximo 1398.868 ms; 0/100 bajo 500 ms. El escenario sí se ejecutó contra MariaDB 10.4.32, pero **no cumple el umbral** en este entorno. Los datos se guardaron en `evaluation\reports\atam\raw_results.csv` y su gráfica/resumen en `evaluation\reports\`. Mantén el esquema de rendimiento aislado del que contiene datos reales y repite la medición tras cambios de infraestructura.
-
-### 7. Gráficas y resumen estadístico
+En otra terminal, desde `ATAM\evaluation`:
 
 ```powershell
-python -m pip install -r requirements.txt
-python metrics\generate_charts.py --input reports\atam\raw_results.csv --output-dir reports --threshold-ms 500
+Set-Location evaluation
+.\.venv\Scripts\python.exe atam_performance_test.py --scenario auth-register --base-url http://localhost:3000 --requests 100 --concurrency 100 --threshold-ms 500
 ```
 
-**Objetivo:** generar una gráfica de latencia por solicitud y un resumen de media/p50/p95/p99/máximo.  
-**Resultado esperado:** `reports\atam_auth_register_latency.png` y `reports\atam_summary.json`. Si el CSV no existe, está vacío o es inválido, informa el error y termina con código distinto de cero.
+El script imprime resumen y percentiles; guarda `reports\atam\raw_results.csv`, `summary.json`, `atam_auth_register_latency.png` y `atam_auth_register_report.html`. La gráfica muestra cada petición sobre el eje X, latencia en ms sobre el eje Y y una línea horizontal del umbral. El proceso termina con `0` únicamente si todas las peticiones tuvieron éxito y quedaron bajo 500 ms; si no, reporta el incumplimiento y termina con código `1`.
 
-### 8. Escaneo de deuda técnica
+#### Deuda técnica, diagrama C4 y riesgos
+
+Desde `ATAM\evaluation`:
 
 ```powershell
-python metrics\debt_scanner.py --format text
-python metrics\debt_scanner.py --format json --output reports\debt.json
+.\.venv\Scripts\python.exe metrics\debt_scanner.py --format text
+.\.venv\Scripts\python.exe metrics\debt_scanner.py --format json --output reports\debt.json
+.\.venv\Scripts\python.exe generate_c4.py
+.\.venv\Scripts\python.exe generate_risk_register.py --format md
+.\.venv\Scripts\python.exe generate_risk_register.py --format html
+.\.venv\Scripts\python.exe generate_risk_register.py --format json
 ```
 
-**Objetivo:** recorrer Python/TypeScript/TSX excluyendo `.venv`, `node_modules`, `dist` y otros artefactos; reporta complejidad heurística alta y archivos TypeScript de más de 500 líneas.  
-**Resultado esperado:** resumen legible o JSON con archivos analizados/hallazgos. El modo normal informa hallazgos sin fallar; errores de lectura/sintaxis fallan. `--max-findings N` hace que exceder el límite acordado devuelva código `1`. La métrica es un detector inicial, no reemplaza revisión ni análisis semántico.
-
-Resultado de referencia actual: 124 archivos y 44 hallazgos heurísticos, disponible en [`evaluation/reports/debt.json`](../evaluation/reports/debt.json).
-
-### 9. Generación C4 y registro de riesgos
-
-```powershell
-python generate_c4.py
-python generate_risk_register.py --format md
-python generate_risk_register.py --format html
-python generate_risk_register.py --format json
-```
-
-**Objetivo:** producir el HTML C1/C2 y renderizar el catálogo versionado `evaluation/data/risk_register.json`.  
-**Resultado esperado:** `reports\architecture-c4.html` y un `reports\risk-register.<formato>` navegable/legible. El HTML de diagramas carga Mermaid desde CDN.
+El scanner informa complejidad heurística y archivos extensos; produce `reports\debt\debt_findings.png` y `reports\debt\debt_report.html`, además de JSON si se solicita. Los resultados del riesgo se exportan como Markdown, HTML o JSON. El C4 produce `reports\architecture-c4.html`, con contexto C1 y contenedores C2. Mermaid se carga desde CDN, por lo que su render visual requiere conexión a Internet al abrir el HTML.
 
 ## Migraciones y despliegue
 
-En desarrollo, TypeORM sincroniza el esquema MySQL. Para una base existente y respaldada, la migración incremental de documentos y solicitudes puede ejecutarse con `npm run migration:run`; inspecciona el esquema y falla si faltan las tablas base. No ejecutes migraciones contra una base sin respaldo. La migración no es un bootstrap completo de una base de producción vacía.
+TypeORM mantiene `synchronize=false`; el esquema se crea y actualiza mediante migraciones versionadas. Ejecuta `npm run migration:run` después de crear la base MySQL y antes de iniciar la API. La migración inicial puede preparar una base vacía y las siguientes aplican los cambios incrementales. Usa respaldos antes de migrar bases con información.
 
 Para producción:
 
@@ -350,6 +314,7 @@ Para producción:
 ## Documentación de arquitectura
 
 - [Plan de implementación y criterios de aceptación](../docs/PLAN_IMPLEMENTACION_AUTH_RBAC.md)
+- [Plan de evaluación Python, specs y ATAM](../docs/PLAN_EVALUACION_PYTHON_ATAM.md)
 - [Documento C4 y decisiones actuales](../docs/architecture-document.md)
 - [Árbol de utilidad ATAM](../docs/utility-tree.md)
 - [Diagrama C4 generado en HTML](../evaluation/reports/architecture-c4.html)

@@ -1,7 +1,7 @@
 import { CategoryList } from '@/components/categories/CategoryList';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Plus, ArrowLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -31,12 +31,6 @@ export function CategoriesPage() {
               </a>
             </Button>
           </Link>
-          <Button asChild>
-            <a href="#">
-              <Plus className="h-4 w-4" />
-              Nueva categoría
-            </a>
-          </Button>
         </div>
       </div>
       <CategoryList />

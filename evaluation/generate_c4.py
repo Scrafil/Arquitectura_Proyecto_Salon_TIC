@@ -14,7 +14,7 @@ DIAGRAMS = {
       user[Persona usuaria / Administrador]
       spa[Frontend SPA<br/>React + TypeScript]
       api[Backend API<br/>NestJS + JWT/Passport]
-      provider[Modelo de persistencia<br/>TypeORM + MySQL]
+      provider[MySQL<br/>Modelo relacional / entidades TypeORM]
       broker[Mensajería opcional<br/>RabbitMQ]
       user -->|HTTPS| spa
       spa -->|REST JSON + JWT Bearer| api
@@ -35,7 +35,7 @@ DIAGRAMS = {
         authPort --> authAdapter
         usecases --> repositories
       end
-      db[Base SQL configurada]
+      db[MySQL<br/>Persistencia principal]
       mq[Adaptador RabbitMQ opcional]
       browser -->|HTTPS / JSON / JWT| controllers
       authAdapter --> db

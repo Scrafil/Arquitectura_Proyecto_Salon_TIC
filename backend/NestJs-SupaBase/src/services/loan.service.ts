@@ -26,12 +26,17 @@ export class LoanService {
     data: {
       person_id?: number;
       inventory_id: number;
+      quantity?: number;
       expected_return_at?: Date;
     },
     actor: AuthenticatedUser,
   ) {
     if (!Number.isInteger(data.inventory_id) || data.inventory_id <= 0) {
       throw new BadRequestException('El ítem de inventario no es válido');
+    }
+    const quantity = data.quantity ?? 1;
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+      throw new BadRequestException('La cantidad solicitada debe ser un entero positivo');
     }
 
     const loan = await this.dataSource.transaction(async (manager) => {
@@ -44,8 +49,8 @@ export class LoanService {
       if (!item || item.status !== 'active') {
         throw new NotFoundException('Ítem de inventario no encontrado o inactivo');
       }
-      if (item.available_quantity <= 0) {
-        throw new ConflictException('No hay stock disponible de este ítem');
+      if (item.available_quantity < quantity) {
+        throw new ConflictException('No hay suficiente stock disponible de este ítem');
       }
 
       let person: Person | null;
@@ -91,13 +96,14 @@ export class LoanService {
         if (!person) {
           throw new NotFoundException(`Persona con id ${data.person_id} no encontrada`);
         }
-        await this.reserveOneUnit(manager, item.id);
+        await this.reserveQuantity(manager, item.id, quantity);
       }
 
       return loans.save(
         loans.create({
           person_id: person.id,
           inventory_id: item.id,
+          quantity,
           user_id: actor.id,
           checkout_at: isUserRequest ? null : new Date(),
           expected_return_at: data.expected_return_at ?? null,
@@ -112,6 +118,7 @@ export class LoanService {
         loan_id: loan.id,
         person_id: loan.person_id,
         inventory_id: loan.inventory_id,
+        quantity: loan.quantity,
         user_id: loan.user_id,
         checkout_at: loan.checkout_at,
         status: loan.status,
@@ -166,7 +173,7 @@ export class LoanService {
         throw new ConflictException('Solo se pueden aprobar solicitudes pendientes');
       }
 
-      await this.reserveOneUnit(manager, current.inventory_id);
+      await this.reserveQuantity(manager, current.inventory_id, current.quantity);
       const result = await loans
         .createQueryBuilder()
         .update(Loan)
@@ -186,6 +193,7 @@ export class LoanService {
       loan_id: loan.id,
       person_id: loan.person_id,
       inventory_id: loan.inventory_id,
+      quantity: loan.quantity,
       user_id: loan.user_id,
       checkout_at: loan.checkout_at,
       status: loan.status,
@@ -234,7 +242,7 @@ export class LoanService {
       await manager.getRepository(Inventory).increment(
         { id: current.inventory_id },
         'available_quantity',
-        1,
+        current.quantity,
       );
       return loans.findOne({ where: { id } });
     });
@@ -246,6 +254,7 @@ export class LoanService {
       loan_id: updated.id,
       person_id: updated.person_id,
       inventory_id: updated.inventory_id,
+      quantity: updated.quantity,
       user_id: updated.user_id,
       checkout_at: updated.checkout_at,
       returned_at: updated.returned_at,
@@ -274,22 +283,23 @@ export class LoanService {
     return { message: 'Préstamo eliminado correctamente' };
   }
 
-  private async reserveOneUnit(
+  private async reserveQuantity(
     manager: EntityManager,
     inventoryId: number,
+    quantity: number,
   ): Promise<void> {
     const result = await manager
       .getRepository(Inventory)
       .createQueryBuilder()
       .update(Inventory)
-      .set({ available_quantity: () => 'available_quantity - 1' })
+      .set({ available_quantity: () => 'available_quantity - :quantity' })
       .where(
-        'id = :id AND status = :status AND available_quantity > 0',
-        { id: inventoryId, status: 'active' },
+        'id = :id AND status = :status AND available_quantity >= :quantity',
+        { id: inventoryId, status: 'active', quantity },
       )
       .execute();
     if (!result.affected) {
-      throw new ConflictException('No hay stock disponible de este ítem');
+      throw new ConflictException('No hay suficiente stock disponible de este ítem');
     }
   }
 }

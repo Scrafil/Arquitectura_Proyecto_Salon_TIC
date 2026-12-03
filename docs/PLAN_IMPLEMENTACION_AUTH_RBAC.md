@@ -3,7 +3,7 @@
 **Proyecto:** Gestor de inventario y préstamos del Salón TIC  
 **Backend:** NestJS / TypeScript  
 **Frontend:** React / TypeScript / Vite  
-**Estado:** Autenticación/RBAC, conexión local a MariaDB, migraciones versionadas y pruebas e2e completadas. La carga ATAM real se ejecutó con 100/100 registros exitosos, pero no cumple el umbral de 500 ms. Siguen pendientes reducir la latencia sin debilitar el hash de contraseñas, probar conectividad desde otro PC y completar el aislamiento de infraestructura de los servicios restantes.
+**Estado:** Autenticación/RBAC y persistencia MySQL/MariaDB implementadas. Las specs vigentes son Python y se describen en [Plan de evaluación Python y ATAM](PLAN_EVALUACION_PYTHON_ATAM.md); la suite HTTP fue validada contra el esquema aislado. La medición ATAM documentada tuvo 100/100 registros exitosos, pero no cumplió el umbral de 500 ms. Siguen pendientes optimizar rendimiento sin debilitar el hash, probar conectividad desde otro PC y completar el aislamiento de infraestructura de otros servicios.
 
 ## 1. Propósito y alcance
 
@@ -15,11 +15,11 @@ No se debe interpretar como evidencia de que todos los requisitos ya estén impl
 
 El repositorio ya contiene un backend NestJS, un frontend React y scripts de evaluación. En particular:
 
-- `src/auth/` incluye endpoints de registro, login y usuario autenticado, emisión/validación JWT y pruebas unitarias.
+- `src/auth/` incluye endpoints de registro, login y usuario autenticado, emisión/validación JWT y bootstrap del administrador.
 - El contrato implementado solicita correo, tipo/número de documento y contraseña alfanumérica de 8+ caracteres; el servidor asigna el rol inicial `user`.
 - El servicio de autenticación depende del repositorio TypeORM. La aplicación debe usar MySQL/MariaDB exclusivamente; las entidades TypeORM son los modelos MVC de persistencia.
-- `evaluation/atam_performance_test.py` mide 100 registros concurrentes y exporta CSV/JSON; las simulaciones estáticas no acreditan el umbral HTTP. La medición real se documenta en la sección 8.
-- Existen pruebas y documentos de arquitectura anteriores. Se deben actualizar o ampliar, no asumir que sus resultados sintéticos prueban el comportamiento del sistema desplegado.
+- `evaluation/atam_performance_test.py` mide registros concurrentes, exporta CSV/JSON y genera PNG/HTML; solo la medición HTTP acredita el umbral de rendimiento.
+- Las specs actuales están en `evaluation/specs/` y se ejecutan con `evaluation/run_specs.py`; no confundir verificaciones estáticas de arquitectura con pruebas HTTP del runtime.
 
 **Decisión de arquitectura:** MySQL/MariaDB es el único motor de persistencia. El esquema se define mediante modelos TypeORM y los repositorios encapsulan consultas; el frontend consume únicamente los contratos HTTP de NestJS.
 
@@ -115,7 +115,7 @@ Documentar las respuestas, códigos HTTP (401/403/404/409/422) y estados de pré
 1. Adaptar DTOs y persistencia para email, tipo/número de documento, hash y rol protegido.
 2. Implementar registro/login JWT, validaciones, errores uniformes y configuración segura.
 3. Añadir guard de autenticación y guard/decorador RBAC, proteger rutas y aprovisionar administrador de forma controlada.
-4. Crear pruebas unitarias/e2e de registro, login, claims, expiración, roles, aislamiento de datos y ausencia de credenciales en las respuestas.
+4. Crear specs Python estructurales y HTTP para registro, login, claims, roles, aislamiento y ausencia de credenciales en las respuestas.
 
 **Salida:** endpoints satisfacen el contrato; todas las rutas privadas tienen pruebas de 401/403 y acceso permitido.
 
@@ -151,9 +151,9 @@ Documentar las respuestas, códigos HTTP (401/403/404/409/422) y estados de pré
 | Fase | Estado | Evidencia y límites |
 |---|---|---|
 | 0 — Contratos | Completa | MySQL/MariaDB definido como único motor; entidades TypeORM son modelos MVC. Registro emite token y usa documentos colombianos permitidos. |
-| 1 — Identidad/RBAC | Completa | Registro/login, JWT, roles y gestión administrativa implementados. Build, 7 pruebas unitarias y 3 pruebas e2e sobre el esquema MySQL dedicado pasaron. |
+| 1 — Identidad/RBAC | Completa | Registro/login, JWT, roles y gestión administrativa implementados. Build y suite de aceptación HTTP ejecutada en el esquema MySQL aislado. |
 | 2 — Préstamos/UI | Completa | Solicitud pendiente, aprobación/rechazo/devolución, stock transaccional, aislamiento por usuario y pantallas por rol implementados; build frontend pasó. |
-| 3 — Puertos/continuidad | Parcial | Puerto de repositorio aplicado a identidad; RabbitMQ puede desactivarse y las pruebas e2e pasan sin broker. Otros servicios aún dependen directamente de TypeORM; no se ha probado migración a otro proveedor ni conexión real desde otro PC. `/health` es liveness, no readiness. |
+| 3 — Puertos/continuidad | Parcial | Puerto de repositorio aplicado a identidad; RabbitMQ puede desactivarse y la suite HTTP funciona sin broker. Otros servicios aún dependen directamente de TypeORM; no se ha probado migración a otro proveedor ni conexión real desde otro PC. `/health` es liveness, no readiness. |
 | 4 — Specs/evaluación | Parcial | Las cinco simulaciones estructurales pasan y se generaron CSV, JSON y gráfica desde MariaDB 10.4.32. La carga real tuvo 100/100 respuestas exitosas, promedio 856.293 ms, p50 725.530 ms, p95 1390.056 ms, máximo 1398.868 ms y 0/100 éxitos bajo 500 ms; el objetivo de rendimiento no está aprobado. |
 
 El build NestJS usa compilación TypeScript directa. Los scripts de inicio fijan `UV_THREADPOOL_SIZE=128` antes de lanzar Node; TypeORM usa un pool SQL de hasta 64 conexiones y migraciones explícitas sin `synchronize`. El entorno virtual Python está en `evaluation/.venv`. La conexión local y el e2e MySQL ya se validaron; el umbral ATAM real aún falla en este equipo.
@@ -170,11 +170,11 @@ Incluir casos ejecutables que fallen ante estas regresiones:
 - Aprobaciones concurrentes sobre la última unidad no producen stock negativo ni préstamos aprobados en exceso.
 - Las pruebas e2e solo apuntan al esquema MySQL dedicado `tic_inventory_test`; no deben leer ni modificar el esquema de desarrollo/productivo.
 
-Usar usuarios/IDs aleatorios por prueba, fixtures explícitos y limpieza en `afterEach`/transacción. Las pruebas e2e deben usar configuración y base de datos de test verificadas antes de ejecutar acciones destructivas; nunca limpiar una base compartida.
+Usar usuarios/IDs aleatorios, fixtures explícitos y limpieza garantizada. Las specs HTTP Python deben verificar la base aislada antes de mutar datos; nunca limpiar ni probar una base compartida.
 
 ## 7. Especificaciones de comportamiento de la aplicación
 
-Definirlas como contratos de entrada/estado/resultado que puedan ejecutarse en Vitest e integración/e2e. Cada spec debe tener nombre estable, precondiciones, acción, respuesta esperada y aserción de persistencia/efecto lateral.
+Definirlas como contratos de entrada/estado/resultado ejecutables desde Python. Cada spec debe tener nombre estable, precondiciones, acción, respuesta esperada y aserción de persistencia/efecto lateral. Las pruebas de caja negra validan el comportamiento HTTP de la aplicación desplegada; las verificaciones estructurales identifican arquitectura/configuración y no se consideran pruebas de runtime.
 
 | Grupo de specs | Contratos mínimos |
 |---|---|
@@ -186,7 +186,7 @@ Definirlas como contratos de entrada/estado/resultado que puedan ejecutarse en V
 | Integridad | Stock nunca negativo; devolución una sola vez; auditoría de actor/tiempo; fallos de persistencia no dejan estado parcial |
 | Frontend/API | Manejo de 401/403, sesión y rutas protegidas; componentes no ofrecen operaciones prohibidas y los errores se muestran sin filtrar datos sensibles |
 
-El conjunto completo deberá poder ejecutarse en CI con un comando documentado (por ejemplo `npm test` y `npm run test:e2e` en backend, y build/lint/pruebas del frontend disponibles). Los scripts Python complementan, no sustituyen, estas pruebas de comportamiento.
+Las suites vigentes se ejecutan con `python run_specs.py --suite architecture`, `--suite api --confirm-test-db tic_inventory_test` o ambas con `--suite all`. El benchmark de carga es independiente y se ejecuta con `python atam_performance_test.py ...`; build y type-check de Node/TypeScript siguen siendo validaciones complementarias, no specs.
 
 ## 8. Evaluación ATAM, rendimiento y métricas
 
@@ -198,7 +198,7 @@ El conjunto completo deberá poder ejecutarse en CI con un comando documentado (
 - **Umbral:** cada petición completada con éxito en menos de 500 ms; reportar además tasa de éxito, p50, p95, p99, errores y throughput. Informar por separado éxitos funcionales que excedan el umbral.
 - **Interpretación:** el umbral se evalúa en el ambiente declarado; no prometerlo para cualquier red, proveedor o hardware. Repetir con semilla y entorno controlados.
 
-El runner `evaluation/atam_performance_test.py` configura URL, cantidad, concurrencia, timeout y umbral por argumentos, evita duplicados y exporta CSV/JSON. Ejecutarlo exclusivamente contra un esquema MySQL dedicado y vaciar sus datos después de analizar resultados.
+El runner `evaluation/atam_performance_test.py` configura URL, cantidad, concurrencia, timeout y umbral por argumentos, evita duplicados y exporta CSV/JSON/PNG/HTML. Ejecutarlo exclusivamente contra un esquema MySQL dedicado y conservar los datos crudos con los artefactos visuales.
 
 **Medición local (2026-12-02, MariaDB 10.4.32):** 100 solicitudes concurrentes; 100 exitosas, promedio 856.293 ms, p50 725.530 ms, p95 1390.056 ms, p99 1396.506 ms, máximo 1398.868 ms; 0/100 éxitos bajo 500 ms. El resultado demuestra funcionamiento y persistencia, pero no satisface el umbral ATAM. Artefactos: `evaluation/reports/atam/raw_results.csv`, `evaluation/reports/atam_summary.json` y `evaluation/reports/atam_auth_register_latency.png`.
 
@@ -236,7 +236,7 @@ El scanner actual analiza complejidad de Python con AST; ampliarlo o complementa
 
 | Riesgo | Probabilidad / impacto | Mitigación y evidencia |
 |---|---|---|
-| Cambios en el esquema MySQL impactan consultas | Media / Alto | Modelos TypeORM explícitos, repositorios, migraciones y pruebas e2e de contrato |
+| Cambios en el esquema MySQL impactan consultas | Media / Alto | Modelos TypeORM explícitos, repositorios, migraciones y specs Python de contrato HTTP |
 | God Controller/servicio y alta complejidad | Media / Medio-alto | Separar adaptadores HTTP, casos de uso y repositorios; análisis estático en CI |
 | Asignación de rol privilegiado por registro público | Media / Crítico | Rol `user` fijo en servidor; bootstrap seguro de admin; pruebas de escalación |
 | Exposición de datos personales/credenciales entre usuarios | Media / Crítico | Autorización por recurso, DTOs de salida seguros y pruebas de aislamiento |
@@ -277,7 +277,7 @@ Herramientas a crear o completar, ejecutables desde terminal:
 | Escáner de deuda | `evaluation/metrics/debt_scanner.py` | Informe Python/TypeScript, métricas y código de salida |
 | Generador C4 | `evaluation/generate_c4.py` | HTML C1/C2 desde fuente versionada |
 | Generador de riesgos | `evaluation/generate_risk_register.py` | Reporte Markdown/HTML/JSON desde catálogo mantenido |
-| Specs del producto | `backend/.../test/` y pruebas frontend | Contratos ejecutables por CI y reportes de resultado |
+| Specs del producto | `evaluation/specs/` y `evaluation/run_specs.py` | Contratos de arquitectura y HTTP ejecutables desde Python, con reportes |
 
 ## 11. Criterios de aceptación globales
 
@@ -304,18 +304,18 @@ Herramientas a crear o completar, ejecutables desde terminal:
 Desde PowerShell, adaptar rutas y opciones a los scripts finales:
 
 ```powershell
-cd backend\NestJs-SupaBase
-npm test
-npm run test:e2e
+cd evaluation
+.\.venv\Scripts\python.exe run_specs.py --suite architecture
+.\.venv\Scripts\python.exe run_specs.py --suite api --confirm-test-db tic_inventory_test
+.\.venv\Scripts\python.exe atam_performance_test.py --help
+
+cd ..\backend\NestJs-SupaBase
 npm run build
 
-cd ..\..\evaluation
-python python_simulations\run_all.py
-python atam_performance_test.py --help
-python metrics\generate_charts.py --help
+cd ..\evaluation
 python metrics\debt_scanner.py --help
 python generate_c4.py --help
 python generate_risk_register.py --help
 ```
 
-Las rutas/opciones de generadores nuevos son entregables de implementación; hasta entonces esos comandos son objetivo del plan, no comandos ya disponibles.
+Los resultados y gráficos de las specs se guardan en `evaluation/reports/specs/`; la carga ATAM genera reportes en `evaluation/reports/atam/`.

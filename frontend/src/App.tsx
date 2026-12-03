@@ -11,16 +11,11 @@ import { CategoriesPage } from '@/pages/CategoriesPage';
 import { UsersPage } from '@/pages/UsersPage';
 
 function RequireAuth() {
-  const { isAuthenticated, isAdmin } = useAuth();
+  const { isAuthenticated } = useAuth();
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
-  return <Navigate to={isAdmin ? '/dashboard' : '/inventory'} replace />;
-}
-
-function AuthenticatedLayout() {
-  const { isAuthenticated } = useAuth();
-  return isAuthenticated ? <Layout /> : <Navigate to="/login" replace />;
+  return null;
 }
 
 function RequireAdmin() {
@@ -28,39 +23,44 @@ function RequireAdmin() {
   return isAdmin ? <Outlet /> : <Navigate to="/inventory" replace />;
 }
 
-function AppRoutes() {
+function GuestOnly() {
   const { isAuthenticated } = useAuth();
-  return (
-    <Routes>
-      <Route
-        path="/login"
-        element={isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />}
-      />
-      <Route
-        path="/register"
-        element={isAuthenticated ? <Navigate to="/" replace /> : <RegisterPage />}
-      />
-      <Route path="/" element={<AuthenticatedLayout />}>
-        <Route index element={<RequireAuth />} />
-        <Route element={<RequireAdmin />}>
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="persons" element={<PersonsPage />} />
-          <Route path="categories" element={<CategoriesPage />} />
-          <Route path="admin/users" element={<UsersPage />} />
-        </Route>
-        <Route path="inventory" element={<InventoryPage />} />
-        <Route path="loans" element={<LoansPage />} />
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  );
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return null;
+}
+
+function AuthenticatedLayout() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Layout /> : <Navigate to="/login" replace />;
 }
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <AppRoutes />
+        <Routes>
+          {/* Rutas públicas (solo si no hay sesión) */}
+          <Route path="/login" element={<><GuestOnly /><LoginPage /></>} />
+          <Route path="/register" element={<><GuestOnly /><RegisterPage /></>} />
+
+          {/* Rutas protegidas (requieren sesión) */}
+          <Route path="/" element={<AuthenticatedLayout />}>
+            <Route index element={<RequireAuth />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="inventory" element={<InventoryPage />} />
+            <Route path="loans" element={<LoansPage />} />
+            <Route path="persons" element={<PersonsPage />} />
+            <Route path="categories" element={<CategoriesPage />} />
+            <Route element={<RequireAdmin />}>
+              <Route path="admin/users" element={<UsersPage />} />
+            </Route>
+          </Route>
+
+          {/* Fallback */}
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
       </BrowserRouter>
     </AuthProvider>
   );

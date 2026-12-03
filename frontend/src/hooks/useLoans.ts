@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { loanApi, Loan, CreateLoanDto, UpdateLoanDto, ApiError } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -9,7 +9,7 @@ type State = {
 };
 
 export function useLoans() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, isAuthenticated } = useAuth();
   const [state, setState] = useState<State>({ data: [], loading: false, error: null });
 
   const load = useCallback(async () => {
@@ -20,7 +20,14 @@ export function useLoans() {
     } catch (err: any) {
       setState((prev: State) => ({ ...prev, error: err, loading: false }));
     }
-  }, [isAdmin]);
+  }, [isAdmin, isAuthenticated]);
+
+  // Cargar datos automáticamente al montar y cuando cambie la autenticación
+  useEffect(() => {
+    if (isAuthenticated) {
+      load();
+    }
+  }, [isAuthenticated, isAdmin, load]);
 
   const loadByPerson = useCallback(async (personId: number) => {
     setState((prev: State) => ({ ...prev, loading: true, error: null }));
@@ -61,21 +68,33 @@ export function useLoans() {
   }, []);
 
   const approve = useCallback(async (id: number) => {
-    const res = await loanApi.approve(id);
-    setState((prev: State) => ({
-      ...prev,
-      data: prev.data.map((loan) => (loan.id === id ? res.data : loan)),
-    }));
-    return res.data;
+    setState((prev: State) => ({ ...prev, error: null }));
+    try {
+      const res = await loanApi.approve(id);
+      setState((prev: State) => ({
+        ...prev,
+        data: prev.data.map((loan) => (loan.id === id ? res.data : loan)),
+      }));
+      return res.data;
+    } catch (err: any) {
+      setState((prev: State) => ({ ...prev, error: err }));
+      throw err;
+    }
   }, []);
 
   const reject = useCallback(async (id: number) => {
-    const res = await loanApi.reject(id);
-    setState((prev: State) => ({
-      ...prev,
-      data: prev.data.map((loan) => (loan.id === id ? res.data : loan)),
-    }));
-    return res.data;
+    setState((prev: State) => ({ ...prev, error: null }));
+    try {
+      const res = await loanApi.reject(id);
+      setState((prev: State) => ({
+        ...prev,
+        data: prev.data.map((loan) => (loan.id === id ? res.data : loan)),
+      }));
+      return res.data;
+    } catch (err: any) {
+      setState((prev: State) => ({ ...prev, error: err }));
+      throw err;
+    }
   }, []);
 
   const update = useCallback(async (id: number, data: UpdateLoanDto) => {

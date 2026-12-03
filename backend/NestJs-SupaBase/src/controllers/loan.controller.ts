@@ -35,6 +35,7 @@ export class LoanController {
       {
         person_id: dto.person_id,
         inventory_id: dto.inventory_id,
+        quantity: dto.quantity,
         expected_return_at: dto.expected_return_at,
       },
       req.user,

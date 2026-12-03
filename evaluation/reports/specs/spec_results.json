@@ -1,0 +1,19 @@
+{
+  "suite": "api",
+  "generated_at": "2026-12-03T21:36:12.498373+00:00",
+  "total": 0,
+  "passed": 0,
+  "failed": 0,
+  "errors": 1,
+  "skipped": 0,
+  "duration_seconds": 0.0,
+  "success": false,
+  "cases": [
+    {
+      "name": "setUpClass (specs.test_api_acceptance.ApiAcceptanceSpecs)",
+      "status": "ERROR",
+      "duration_seconds": -0.0,
+      "details": "Traceback (most recent call last):\n  File \"C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\specs\\test_api_acceptance.py\", line 75, in setUpClass\n    raise RuntimeError(\n    ...<2 lines>...\n    )\nRuntimeError: Configura BOOTSTRAP_ADMIN_EMAIL y BOOTSTRAP_ADMIN_PASSWORD para la instancia de pruebas en el .env local"
+    }
+  ]
+}

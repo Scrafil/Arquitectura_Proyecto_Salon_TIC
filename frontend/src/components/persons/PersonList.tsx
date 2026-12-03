@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { SkeletonText } from '@/components/ui/skeleton';
 import { Plus, Search, X } from 'lucide-react';
 
-export function PersonList() {
+export function PersonList({ isAdmin }: { isAdmin: boolean }) {
   const { data: persons, loading, error, load, create, remove } = usePersons();
   const [newPerson, setNewPerson] = useState<CreatePersonForm>({
     full_name: '',
@@ -62,13 +62,15 @@ export function PersonList() {
           />
         </div>
         <div className="flex gap-2 w-full lg:w-1/2">
-          <button
-            onClick={() => setOpenCreate(true)}
-            className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2"
-          >
-            <Plus className="h-4 w-4" />
-            Registrar prestatario
-          </button>
+          {isAdmin && (
+            <button
+              onClick={() => setOpenCreate(true)}
+              className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2"
+            >
+              <Plus className="h-4 w-4" />
+              Registrar prestatario
+            </button>
+          )}
         </div>
       </div>
 

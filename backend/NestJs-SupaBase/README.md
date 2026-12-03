@@ -44,18 +44,20 @@ $ npm run start:dev
 $ npm run start:prod
 ```
 
-## Run tests
+## Run Python specifications
 
-```bash
-# unit tests
-$ npm run test
+The project specs are maintained and executed from the `evaluation` folder:
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```powershell
+Set-Location ..\..\evaluation
+.\.venv\Scripts\python.exe run_specs.py --suite architecture
+.\.venv\Scripts\python.exe run_specs.py --suite api --confirm-test-db tic_inventory_test
 ```
+
+The API suite requires the NestJS application to be running against the dedicated
+MySQL test database. It writes and cleans unique test records, and must never target
+development or production data. See the [project README](../../frontend/README.md)
+for setup, benchmark, C4, and generated report details.
 
 ## Deployment
 

@@ -1,7 +1,7 @@
 {
   "scenario": "auth-register",
-  "base_url": "http://127.0.0.1:3000",
-  "started_at": "2026-12-02T15:39:58.477540+00:00",
+  "base_url": "http://localhost:3000",
+  "started_at": "2026-12-03T21:49:51.908940+00:00",
   "requests": 100,
   "concurrency": 100,
   "threshold_ms": 500.0,
@@ -11,11 +11,13 @@
   "success_rate_percent": 100.0,
   "under_threshold_percent_of_successful": 0.0,
   "latency_ms": {
-    "average": 856.293,
-    "p50": 725.53,
-    "p95": 1390.056,
-    "p99": 1396.506,
-    "max": 1398.868
+    "average": 2447.051,
+    "p50": 2433.539,
+    "p95": 2510.708,
+    "p99": 2565.121,
+    "max": 2656.439
   },
-  "csv": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\reports\\atam\\raw_results.csv"
+  "csv": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\reports\\atam\\raw_results.csv",
+  "chart": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\reports\\atam\\atam_auth_register_latency.png",
+  "html_report": "C:\\Users\\joans\\Documents\\arquitectura_Clases\\proyecto_Revisar\\clase 5-11-2026\\ATAM\\evaluation\\reports\\atam\\atam_auth_register_report.html"
 }

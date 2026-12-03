@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>ATAM — Rendimiento de autenticación</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:2rem}
+main{max-width:1100px;margin:auto}section,header{background:#1e293b;padding:1.5rem;border-radius:14px;margin-bottom:1rem}
+img{width:100%;height:auto;background:#fff;border-radius:8px}table{border-collapse:collapse;width:100%}
+th,td{padding:.7rem;text-align:left;border-bottom:1px solid #475569}
+.verdict{font-size:1.4rem;font-weight:800;color:#f87171}
+a{color:#93c5fd}
+</style></head><body><main>
+<header><h1>ATAM — Rendimiento de autenticación</h1>
+<p>Escenario: auth-register · 100 peticiones · concurrencia 100</p>
+<p class="verdict">NO CUMPLE: 0 / 100 peticiones exitosas bajo 500.0 ms</p></header>
+<section><h2>Latencia por solicitud</h2><img src="atam_auth_register_latency.png" alt="Latencia por solicitud frente al umbral"></section>
+<section><h2>Estadísticas</h2><table><tr><th>Promedio</th><td>2447.051 ms</td></tr><tr><th>p50</th><td>2433.539 ms</td></tr><tr><th>p95</th><td>2510.708 ms</td></tr><tr><th>p99</th><td>2565.121 ms</td></tr><tr><th>Máximo</th><td>2656.439 ms</td></tr></table>
+<p>Éxitos: 100 · Fallos: 0 · Bajo umbral: 0</p>
+<p>Datos crudos: <a href="raw_results.csv">CSV</a> · <a href="summary.json">JSON</a></p></section>
+</main></body></html>

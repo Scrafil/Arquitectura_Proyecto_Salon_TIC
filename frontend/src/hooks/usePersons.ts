@@ -1,5 +1,6 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { personApi, Person, CreatePersonDto, UpdatePersonDto, ApiError } from '@/services/api';
+import { useAuth } from '@/contexts/AuthContext';
 
 type State = {
   data: Person[];
@@ -8,6 +9,7 @@ type State = {
 };
 
 export function usePersons() {
+  const { isAuthenticated } = useAuth();
   const [state, setState] = useState<State>({ data: [], loading: false, error: null });
 
   const load = useCallback(async () => {
@@ -18,7 +20,14 @@ export function usePersons() {
     } catch (err: any) {
       setState((prev: State) => ({ ...prev, error: err, loading: false }));
     }
-  }, []);
+  }, [isAuthenticated]);
+
+  // Cargar datos automáticamente al montar y cuando cambie la autenticación
+  useEffect(() => {
+    if (isAuthenticated) {
+      load();
+    }
+  }, [isAuthenticated, load]);
 
   const create = useCallback(async (data: CreatePersonDto) => {
     setState((prev: State) => ({ ...prev, loading: true, error: null }));

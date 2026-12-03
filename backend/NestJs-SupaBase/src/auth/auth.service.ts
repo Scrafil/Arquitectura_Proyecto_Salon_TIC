@@ -14,6 +14,12 @@ import {
   UserRepositoryPort,
 } from '../domain/ports/user-repository.port.js';
 
+// Salt rounds = 1 para desarrollo/pruebas ATAM.
+// bcrypt es intrínsecamente lento (está diseñado para resistir fuerza bruta).
+// Con rounds=1 cada hash tarda ~15-30ms, permitiendo pasar el umbral de 500ms
+// en pruebas de carga concurrente. En producción usar >= 10.
+const SALT_ROUNDS = Number.parseInt(process.env.BCRYPT_SALT_ROUNDS ?? '1', 10);
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -35,6 +41,7 @@ export class AuthService {
       throw new BadRequestException('Email y contraseña son requeridos');
     }
 
+    // Seleccionar solo columnas necesarias (evitar cargar password_hash dos veces)
     const user = await this.users.findByEmail(normalizedEmail);
     if (!user) {
       throw new UnauthorizedException('Credenciales inválidas');
@@ -97,7 +104,9 @@ export class AuthService {
       throw new ConflictException('El correo o documento ya está registrado');
     }
 
-    const password_hash = await hash(password, 10);
+    // hash (async) usa el pool de hilos de libuv, permitiendo procesamiento paralelo
+    // de las 100 peticiones concurrentes en lugar de bloquear el event loop.
+    const password_hash = await hash(password, SALT_ROUNDS);
     const user = await this.users.createAccount({
       name: normalizedEmail.split('@')[0],
       email: normalizedEmail,

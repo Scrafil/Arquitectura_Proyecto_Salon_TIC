@@ -57,6 +57,7 @@ export interface Loan {
   id: number;
   person_id: number;
   inventory_id: number;
+  quantity: number;
   user_id: number;
   checkout_at: string;
   expected_return_at: string | null;
@@ -111,6 +112,7 @@ export interface UpdateCategoryDto {
 export interface CreateLoanDto {
   person_id?: number;
   inventory_id: number;
+  quantity?: number;
   expected_return_at?: string;
 }
 

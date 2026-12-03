@@ -1,5 +1,7 @@
 # PLAN DE MODIFICACIÓN Y NUEVA FEATURE
 
+> **Documento histórico de planificación inicial.** Sus supuestos de SQLite, PostgreSQL, Supabase y pruebas anteriores ya no describen el sistema actual. La persistencia vigente es MySQL; el plan actual de specs y ejecución está en [docs/PLAN_EVALUACION_PYTHON_ATAM.md](docs/PLAN_EVALUACION_PYTHON_ATAM.md) y el comando vigente en `evaluation/run_specs.py`.
+
 **Proyecto:** Gestor de Inventario de Stock Tecnológico - Salón TIC  
 **Ubicación:** `C:\Users\joans\Documents\arquitectura_Clases\proyecto_Revisar\clase 5-11-2026\ATAM`  
 **Backend:** NestJS (TypeScript)  

@@ -1,0 +1,7 @@
+﻿name,status,duration_seconds,details
+setUpClass (specs.test_api_acceptance.ApiAcceptanceSpecs),ERROR,-0.0,"Traceback (most recent call last):
+  File ""C:\Users\joans\Documents\arquitectura_Clases\proyecto_Revisar\clase 5-11-2026\ATAM\evaluation\specs\test_api_acceptance.py"", line 75, in setUpClass
+    raise RuntimeError(
+    ...<2 lines>...
+    )
+RuntimeError: Configura BOOTSTRAP_ADMIN_EMAIL y BOOTSTRAP_ADMIN_PASSWORD para la instancia de pruebas en el .env local"

@@ -37,7 +37,7 @@ export function LoginPage() {
     try {
       const response = await authApi.login(email, password);
       login(response.data.access_token, response.data.user);
-      navigate('/', { replace: true });
+      navigate('/dashboard', { replace: true });
     } catch (requestError) {
       setError(errorMessage(requestError));
     } finally {

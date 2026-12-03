@@ -81,6 +81,6 @@ RabbitMQ publica eventos de inventario y préstamos como integración opcional. 
 
 ## Pruebas y documentación
 
-Los contratos de auth/RBAC, privacidad y solicitud/aprobación tienen pruebas e2e Vitest sobre un esquema MySQL dedicado `tic_inventory_test`; vacían las tablas entre casos. No configures ese nombre para la base de datos de desarrollo o producción. Las simulaciones de `evaluation/python_simulations/` validan estructura/contratos estáticos y no reemplazan las pruebas HTTP.
+Las specs actuales se ejecutan desde `evaluation/run_specs.py` con Python. Las specs estructurales inspeccionan la configuración MVC/MySQL y las specs de aceptación son pruebas HTTP reales sobre una instancia conectada a `tic_inventory_test`; usan datos únicos y los eliminan al finalizar. La suite exige confirmación explícita de la base de pruebas y no debe usarse con datos de desarrollo/producción. El benchmark ATAM de rendimiento es un comando separado y genera sus propios CSV/JSON/PNG/HTML.
 
 Los comandos de instalación, operación, pruebas y generación de diagramas están documentados en [README frontend](../frontend/README.md). El HTML C4 se genera con `python evaluation/generate_c4.py`.

@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salón TIC — Inventario y Préstamos | Presentación del Proyecto</title>
+  <style>
+    :root {
+      --primary: #1f3a5f;
+      --primary-dark: #162943;
+      --accent: #2e86c1;
+      --accent-light: #aed6f1;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --text: #2c3e50;
+      --text-muted: #7f8c8d;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --danger: #c0392b;
+      --border: #d5dbdb;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* --- Presentación estilo canvas / diapositivas --- */
+    #deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      perspective: 1200px;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: none;
+      flex-direction: column;
+      background: var(--surface);
+      padding: 40px 60px;
+      box-sizing: border-box;
+      opacity: 0;
+      transform: translateX(100vw);
+      transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .slide.prev {
+      transform: translateX(-100vw);
+    }
+
+    /* --- Encabezado de diapositiva --- */
+    .slide header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 14px;
+      margin-bottom: 30px;
+    }
+
+    .slide .slide-number {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .slide .uni-badge {
+      font-size: 0.75rem;
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .slide h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 8px;
+      line-height: 1.15;
+    }
+
+    .slide h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 20px;
+      border-left: 5px solid var(--accent);
+      padding-left: 14px;
+    }
+
+    .slide h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 24px 0 12px;
+    }
+
+    .slide p {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* --- Contenedor de contenido --- */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* --- Tarjetas --- */
+    .grid {
+      display: grid;
+      gap: 20px;
+    }
+
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s;
+    }
+
+    .card:hover { transform: translateY(-4px); }
+
+    .card .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .card .card-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .card .card-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .card.accent-success .card-value { color: var(--success); }
+    .card.accent-warning { border-top: 4px solid var(--warning); }
+    .card.accent-success { border-top: 4px solid var(--success); }
+    .card.accent-danger { border-top: 4px solid var(--danger); }
+    .card.accent-info { border-top: 4px solid var(--accent); }
+
+    /* --- Tablas --- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #ecf0f1;
+      font-weight: 700;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+    }
+
+    tr:nth-child(even) { background: #fafbfc; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .badge.admin { background: var(--danger); }
+    .badge.user { background: var(--accent); }
+    .badge.pending { background: var(--warning); color: #2c3e50; }
+    .badge.active { background: var(--success); }
+    .badge.returned { background: #3498db; }
+    .badge.rejected { background: var(--danger); }
+
+    /* --- Diagramas --- */
+    .diagram {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      background: #fefefe;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .diagram h4 {
+      margin-bottom: 16px;
+      font-size: 1rem;
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .node {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin: 8px;
+      font-weight: 600;
+      min-width: 140px;
+    }
+
+    .node.secondary { background: var(--accent); }
+    .node.tertiary { background: #95a5a6; }
+
+    .arrow {
+      display: inline-block;
+      margin: 0 8px;
+      font-size: 1.5rem;
+      color: var(--text-muted);
+      vertical-align: middle;
+    }
+
+    /* --- Controles de navegación --- */
+    #nav {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 100;
+    }
+
+    #nav button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0.8;
+      transition: opacity 0.2s, background 0.2s;
+    }
+
+    #nav button:hover { opacity: 1; background: var(--primary-dark); }
+    #nav button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    #dots {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 101;
+    }
+
+    #dots span {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #ccc;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    #dots span.active { background: var(--primary); }
+
+    /* --- Esquinas institucionales --- */
+    .footer {
+      position: fixed;
+      bottom: 60px;
+      left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 60px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      z-index: 50;
+    }
+
+    /* --- Utilidades --- */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+    .center { text-align: center; }
+    .muted { color: var(--text-muted); }
+    .code {
+      background: #2c3e50;
+      color: #ecf0f1;
+      padding: 14px;
+      border-radius: 8px;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-thumb { background: #bdc3c7; border-radius: 4px; }
+  </style>
+</head>
+<body>
+
+  <div id="deck">
+
+    <!-- ==================== DIAPOSITIVA 1: PORTADA ==================== -->
+    <div class="slide active" id="slide-0">
+      <header>
+        <span class="slide-number">01 / 10</span>
+        <span class="uni-badge">UNIVERSIDAD DE PUTUMAYO</span>
+      </header>
+      <div class="content center" style="height: 70vh; display: flex; flex-direction: column; justify-content: center;">
+        <div style="width: 96px; height: 96px; background: var(--primary); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 2.5rem;">🖥️</div>
+        <h1>Gestor de Inventario y Préstamos</h1>
+        <p style="font-size: 1.25rem; color: var(--text-muted); max-width: 600px; margin: 0 auto;">
+          Salón TIC — Sistema de control de stock tecnológico, solicitudes de préstamo y administración de usuarios con roles y permisos.
+        </p>
+        <div style="margin-top: 32px;">
+          <span class="badge" style="background: var(--primary); margin-right: 8px;">Backend: NestJS + TypeScript</span>
+          <span class="badge" style="background: var(--accent); margin-right: 8px;">Frontend: React + Vite</span>
+          <span class="badge" style="background: var(--success); margin-right: 8px;">BD: MySQL / MariaDB</span>
+        </div>
+      </div>
+      <div class="footer">
+        <div>Proyecto de Arquitectura de Software — Clase 05-11-2026</div>
+        <div>Autor: Joan Salas — UniPutumayo</div>
+      </div>
+    </div>
+
+    <!-- ==================== DIAPOSITIVA 2: OBJETIVO ==================== -->
+    <div class="slide" id="slide-1">
+      <header>
+        <span class="slide-number">02 / 10</span>
+        <span class="uni-badge">OBJETIVO Y ALCANCE</span>
+      </header>
+      <div class="content">
+        <h2>¿Qué resuelve este sistema?</h2>
+        <p>El Salón TIC necesita controlar el stock tecnológico (laptops, proyectores, micrófonos, cables, routers, etc.), registrar quién se lleva qué ítem, cuándo lo devuelve y quién lo autoriza.</p>
+        <div class="grid grid-3" style="margin-top: 24px;">
+          <div class="card accent-info">
+            <div class="card-title">Inventario</div>
+            <div class="card-value">CRUD completo</div>
+            <div class="card-desc">Ítems, categorías, stock disponible y estado.</div>
+          </div>
+          <div class="card accent-success">
+            <div class="card-title">Préstamos</div>
+            <div class="card-value">Solicitud → Aprobación → Devolución</div>
+            <div class="card-desc">Flujo con estados pendiente, activo, devuelto y rechazado.</div>
+          </div>
+          <div class="card accent-warning">
+            <div class="card-title">Seguridad</div>
+            <div class="card-value">JWT + RBAC</div>
+            <div class="card-desc">Admin gestiona todo; usuario común solo solicita y ve lo suyo.</div>
+          </div>
+        </div>
+        <h3 style="margin-top: 32px;">Entidades principales</h3>
+        <table>
+          <thead><tr><th>Entidad</th><th>Campos clave</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Usuario</strong></td><td>id, nombre, correo, documento (tipo + número), contraseña (hash), rol</td></tr>
+            <tr><td><strong>Persona</strong> (prestatario)</td><td>nombre completo, tipo/número documento, teléfono, correo</td></tr>
+            <tr><td><strong>Categoría</strong></td><td>nombre, descripción</td></tr>
+            <tr><td><strong>Inventario</strong> (Ítem)</td><td>nombre, código interno, categoría, cantidad total, disponible, fecha registro, estado</td></tr>
+            <tr><td><strong>Préstamo</strong></td><td>persona, ítem, salida, devolución prevista/real, estado</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="footer">
+        <div>Salón TIC — Inventario y Préstamos</div>
+        <div>02 / 10 — Objetivo y alcance</div>
+      </div>
+    </div>
+
+    <!-- ==================== DIAPOSITIVA 3: ARQUITECTURA C4 ==================== -->
+    <div class="slide" id="slide-2">
+      <header>
+        <span class="slide-number">03 / 10</span>
+        <span class="uni-badge">ARQUITECTURA C4</span>
+      </header>
+      <div class="content">
+        <h2>Modelo C4 — Contexto y Contenedores</h2>
+        <div class="two-col">
+          <div>
+            <h3>C1 — Contexto del sistema</h3>
+            <div class="diagram">
+              <h4>Actores y sistemas</h4>
+              <div class="node">Usuario / Administrador</div>
+              <span class="arrow">→</span>
+              <div class="node secondary">Frontend SPA (React + Vite)</div>
+              <span class="arrow">→</span>
+              <div class="node">Backend API (NestJS)</div>
+              <span class="arrow">→</span>
+              <div class="node tertiary">MySQL / MariaDB</div>
+              <span class="arrow" style="color:var(--warning);">↦ opcional</span>
+              <div class="node tertiary">RabbitMQ (eventos)</div>
+            </div>
+          </div>
+          <div>
+            <h3>C2 — Contenedores</h3>
+            <div class="diagram">
+              <h4>Capas del backend</h4>
+              <div style="text-align:left;">
+                <div class="node" style="min-width:160px;">React SPA</div>
+                <span class="arrow">→</span>
+                <div class="node secondary" style="min-width:180px;">Controllers NestJS</div>
+                <span class="arrow">→</span>
+                <div class="node secondary" style="min-width:180px;">Services (negocio)</div>
+                <span class="arrow">→</span>
+                <div class="node tertiary" style="min-width:180px;">Repositories (TypeORM)</div>
+                <span class="arrow">→</span>
+                <div class="node tertiary" style="min-width:160px;">MySQL</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="muted" style="margin-top: 20px; font-size: 0.85rem;">
+          Arquitectura MVC en el borde HTTP + puertos/hexagonal incremental en autenticación. Persistencia exclusivamente MySQL/MariaDB mediante TypeORM. RabbitMQ es opcional y no bloqueante.
+        </p>
+      </div>
+      <div class="footer">
+        <div>Salón TIC — Arquitectura C4</div>
+        <div>03 / 10 — Modelo C4</div>
+      </div>
+    </div>
+
+    <!-- ==================== DIAPOSITIVA 4: PILA TECNOLÓGICA ==================== -->
+    <div class="slide" id="slide-3">
+      <header>
+        <span class="slide-number">04 / 10</span>
+        <span class="uni-badge">PILA TECNOLÓGICA</span>
+      </header>
+      <div class="content">
+        <h2>Tecnologías utilizadas</h2>
+        <div class="grid grid-4" style="margin-top: 24px;">
+          <div class="card">
+            <div class="card-title">Backend</div>
+            <div class="card-value">NestJS</div>
+            <div class="card-desc">TypeScript, TypeORM, JWT, Passport, bcrypt</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Frontend</div>
+            <div class="card-value">React + Vite</div>
+            <div class="card-desc">React Router, Axios, Tailwind CSS, Radix UI</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Base de datos</div>
+            <div class="card-value">MySQL / MariaDB</div>
+            <div class="card-desc">Único motor de persistencia, synchronize: false, migraciones</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Mensajería</div>
+            <div class="card-value">RabbitMQ</div>
+            <div class="card-desc">Opcional, eventos de préstamo/stock, degrade con gracia</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Pruebas</div>
+            <div class="card-value">Python</div>
+            <div class="card-desc">Specs, ATAM, C4, deuda técnica, riesgos</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Documentación</div>
+            <div class="card-value">HTML / Markdown</div>
+            <div class="card-desc">Diagramas Mermaid, reportes, este portal</div>
+          </div>
+        </div>
+        <h3 style="margin-top: 32px;">Patrón de diseño</h3>
+        <div class="code">React SPA ── HTTPS / JSON + JWT ──> Controllers / Guards NestJS<br>
+                                       │<br>
+                                       ▼<br>
+                               Services / reglas de negocio<br>
+                                       │<br>
+                               Puerto de repositorio<br>
+                                       │<br>
+                                       ▼<br>
+                           Adaptadores TypeORM / SQL<br>
+                                       └──> RabbitMQ opcional (eventos)</div>
+      </div>
+      <div class="footer">
+        <div>Salón TIC — Pila tecnológica</div>
+        <div>04 / 10 — Stack</div>
+      </div>
+    </div>
+
+    <!-- ==================== DIAPOSITIVA 5: RBAC ==================== -->
+    <div class="slide" id="slide-4">
+      <header>
+        <span class="slide-number">05 / 10</span>
+        <span class="uni-badge">RBAC Y PERMISOS</span>
+      </header>
+      <div class="content">
+        <h2>Control de acceso basado en roles</h2>
+        <p>Dos roles definidos en el servidor. El registro público siempre crea rol <code>user</code>; solo el administrador puede asignar otros roles.</p>
+        <table>
+          <thead><tr><th>Acción</th><th>Usuario (user)</th><th>Administrador (admin)</th></tr></thead>
+          <tbody>
+            <tr><td>Registrarse / iniciar sesión</td><td><span class="badge user">✓</span></td><td><span class="badge admin">✓</span></td></tr>
+            <tr><td>Ver inventario y disponibilidad</td><td><span class="badge user">✓</span></td><td><span class="badge admin">✓</span></td></tr>
+            <tr><td>Crear / editar / eliminar ítems y categorías</td><td><span class="badge" style="background:#bdc3c7">✗</span></td><td><span class="badge admin">✓</span></td></tr>
+            <tr><td>Solicitar préstamo (queda pendiente)</td><td><span class="badge user">✓</span></td><td><span class="badge admin">✓</span></td></tr>
+            <tr><td>Ver préstamos propios</td><td><span class="badge user">✓</span></td><td><span class="badge admin">✓</span></td></tr>
+            <tr><td>Ver todos los préstamos del sistema</td><td><span class="badge" style="background:#bdc3c7">✗</span></td><td><span class="badge admin">✓</span></td></tr>
+            <tr><td>Aprobar / rechazar solicitudes</td><td><span class="badge" style="background:#bdc3c7">✗</span></td><td><span class="badge admin">✓</span></td></tr>
+            <tr><td>Registrar devolución</td><td><span class="badge" style="background:#bdc3c7">✗</span></td><td><span class="badge admin">✓</span></td></tr>
+            <tr><td>Gestionar usuarios y roles</td><td><span class="badge" style="background:#bdc3c7">✗</span></td><td><span class="badge admin">✓</span></td></tr>
+          </tbody>
+        </table>
+        <h3 style="margin-top: 24px;">Flujo de préstamo</h3>
+        <div class="diagram">
+          <div class="node">Usuario solicita</div>
+          <span class="arrow">→</span>
+          <div class="node secondary">Estado: pending<br>Sin consumir stock</div>
+          <span class="arrow">→</span>
+          <div class="node">Admin aprueba</div>
+          <span class="arrow">→</span>
+          <div class="node secondary">Estado: active<br>Stock -1 (atómico)</div>
+          <span class="arrow">→</span>
+          <div class="node">Admin devuelve</div>
+          <span class="arrow">→</span>
+          <div class="node secondary">Estado: returned<br>Stock +1</div>
+        </div>
+      </div>
+      <div class="footer">
+        <div>Salón TIC — RBAC y préstamos</div>
+        <div>05 / 10 — Seguridad y flujo</div>
+      </div>
+    </div>
+
+    <!-- ==================== DIAPOSITIVA 6: ENDPOINTS ==================== -->
+    <div class="slide" id="slide-5">
+      <header>
+        <span class="slide-number">06 / 10</span>
+        <span class="uni-badge">ENDPOINTS API</span>
+      </header>
+      <div class="content">
+        <h2>Contratos HTTP principales</h2>
+        <table>
+          <thead><tr><th>Método</th><th>Ruta</th><th>Acceso</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td>POST</td><td>/auth/login</td><td>Público</td><td>Autenticar y devolver JWT</td></tr>
+            <tr><td>POST</td><td>/auth/register</td><td>Público</td><td>Registrar usuario (email, documento, contraseña)</td></tr>
+            <tr><td>GET</td><td>/auth/me</td><td>Autenticado</td><td>Perfil del usuario logueado</td></tr>
+            <tr><td>GET</td><td>/inventory</td><td>Autenticado</td><td>Listar ítems (admin ve todos; user ve disponibles)</td></tr>
+            <tr><td>POST</td><td>/inventory</td><td>Admin</td><td>Crear ítem de stock</td></tr>
+            <tr><td>PATCH</td><td>/inventory/:id</td><td>Admin</td><td>Editar ítem (cantidad, categoría, estado)</td></tr>
+            <tr><td>DELETE</td><td>/inventory/:id</td><td>Admin</td><td>Eliminar ítem</td></tr>
+            <tr><td>GET</td><td>/categories</td><td>Autenticado</td><td>Listar categorías</td></tr>
+            <tr><td>POST</td><td>/categories</td><td>Admin</td><td>Crear categoría</td></tr>
+            <tr><td>PATCH/DELETE</td><td>/categories/:id</td><td>Admin</td><td>Editar / eliminar categoría</td></tr>
+            <tr><td>POST</td><td>/loans</td><td>Autenticado</td><td>Usuario solicita (pending); admin crea activo</td></tr>
+            <tr><td>GET</td><td>/loans/me</td><td>Autenticado</td><td>Ver préstamos propios</td></tr>
+            <tr><td>PATCH</td><td>/loans/:id/approve</td><td>Admin</td><td>Aprobar solicitud y reservar stock</td></tr>
+            <tr><td>PATCH</td><td>/loans/:id/return</td><td>Admin</td><td>Registrar devolución y restaurar stock</td></tr>
+            <tr><td>GET/PATCH/DELETE</td><td>/users/:id</td><td>Admin</td><td>Gestionar usuarios y asignar roles</td></tr>
+          </tbody>
+        </table>
+        <div class="code" style="margin-top: 20px;">
+POST http://localhost:3000/auth/login<br>
+Content-Type: application/json<br>
+<br>
+{"email":"admin@tic.edu","password":"admin123"}<br>
+<br>
+Respuesta: { "access_token": "JWT...", "user": { "id": 1, "email": "...", "role": "admin" } }
+        </div>
+      </div>
+      <div class="footer">
+        <div>Salón TIC — Endpoints API</div>
+        <div>06 / 10 — Contratos HTTP</div>
+      </div>
+    </div>
+
+    <!-- ==================== DIAPOSITIVA 7: PRUEBAS ==================== -->
+    <div class="slide" id="slide-6">
+      <header>
+        <span class="slide-number">07 / 10</span>
+        <span class="uni-badge">PRUEBAS Y EVALUACIÓN</span>
+      </header>
+      <div class="content">
+        <h2>Suite de pruebas ejecutables (Python)</h2>
+        <p>Todos los scripts imprimen resultado en consola y generan artefactos (CSV, JSON, PNG, HTML) en <code>evaluation/reports/</code>. Cada ejecución <strong>sobrescribe</strong> los archivos anteriores.</p>
+        <table>
+          <thead><tr><th>Script</th><th>Propósito</th><th>Salida principal</th></tr></thead>
+          <tbody>
+            <tr><td><code>run_specs.py --suite architecture</code></td><td>Valida estructura MVC, puertos, MySQL exclusivo</td><td>spec_results.json / .csv / .png / .html</td></tr>
+            <tr><td><code>atam_performance_test.py</code></td><td>100 registros concurrentes, umbral 500 ms</td><td>raw_results.csv, summary.json, latencia.png, informe.html</td></tr>
+            <tr><td><code>generate_c4.py</code></td><td>Diagrama C1 y C2 en HTML (Mermaid)</td><td>architecture-c4.html</td></tr>
+            <tr><td><code>debt_scanner.py</code></td><td>Escaneo de deuda técnica TS/Python</td><td>debt.json, debt_findings.png, debt_report.html</td></tr>
+            <tr><td><code>generate_risk_register.py</code></td><td>Registro de riesgos arquitectónicos</td><td>risk-register.html / .md / .json</td></tr>
+          </tbody>
+        </table>
+        <div class="two-col" style="margin-top: 24px;">
+          <div>
+            <h3>Ejemplo de comando</h3>
+            <div class="code">.\.venv\Scripts\python.exe atam_performance_test.py --scenario auth-register --requests 100 --concurrency 100 --threshold-ms 500</div>
+          </div>
+          <div>
+            <h3>Estado de las specs</h3>
+            <div class="card accent-success">
+              <div class="card-title">Arquitectura</div>
+              <div class="card-value">5 / 5 PASS</div>
+              <div class="card-desc">Todas las verificaciones estructurales pasaron.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <div>Salón TIC — Pruebas y evaluación</div>
+        <div>07 / 10 — Testing</div>
+      </div>
+    </div>
+
+    <!-- ==================== DIAPOSITIVA 8: CÓMO EJECUTAR ==================== -->
+    <div class="slide" id="slide-7">
+      <header>
+        <span class="slide-number">08 / 10</span>
+        <span class="uni-badge">PUESTA EN MARCHA</span>
+      </header>
+      <div class="content">
+        <h2>Cómo levantar el proyecto</h2>
+        <div class="two-col">
+          <div>
+            <h3>1. Base de datos (una sola)</h3>
+            <div class="code">CREATE DATABASE tic_inventory CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;</div>
+            <p class="muted">Usar XAMPP o MySQL/MariaDB en puerto 3306.</p>
+          </div>
+          <div>
+            <h3>2. Backend (puerto 3000)</h3>
+            <div class="code">cd backend\NestJs-SupaBase<br>
+npm install<br>
+npm run build<br>
+npm run start:dev</div>
+          </div>
+        </div>
+        <div class="two-col" style="margin-top: 20px;">
+          <div>
+            <h3>3. Frontend (puerto 5173)</h3>
+            <div class="code">cd frontend<br>
+npm install<br>
+npm run dev</div>
+          </div>
+          <div>
+            <h3>4. Pruebas Python</h3>
+            <div class="code">cd evaluation<br>
+python -m venv .venv<br>
+.\.venv\Scripts\Activate.ps1<br>
+pip install -r requirements.txt<br>
+python run_specs.py --suite architecture</div>
+          </div>
+        </div>
+        <div class="card accent-info" style="margin-top: 24px;">
+          <div class="card-title">Credenciales de prueba</div>
+          <div class="card-value" style="font-size: 1.1rem;">admin@tic.edu / admin123</div>
+          <div class="card-desc" style="font-size: 0.85rem;">Usuario común: usuario@tic.edu / usuario123</div>
+        </div>
+      </div>
+      <div class="footer">
+        <div>Salón TIC — Puesta en marcha</div>
+        <div>08 / 10 — Instalación</div>
+      </div>
+    </div>
+
+    <!-- ==================== DIAPOSITIVA 9: MODELO DE DATOS ==================== -->
+    <div class="slide" id="slide-8">
+      <header>
+        <span class="slide-number">09 / 10</span>
+        <span class="uni-badge">MODELO DE DATOS</span>
+      </header>
+      <div class="content">
+        <h2>Esquema relacional (MySQL)</h2>
+        <div class="diagram">
+          <h4>Entidades y relaciones</h4>
+          <div style="display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap;">
+            <div style="text-align:center;">
+              <div style="background:var(--primary);color:#fff;padding:10px;border-radius:8px;font-weight:700;">users</div>
+              <div style="font-size:0.8rem;margin-top:4px;">id, email, password_hash, role, documento</div>
+            </div>
+            <span class="arrow" style="color:#95a5a6;">1:N</span>
+            <div style="text-align:center;">
+              <div style="background:var(--accent);color:#fff;padding:10px;border-radius:8px;font-weight:700;">loans</div>
+              <div style="font-size:0.8rem;margin-top:4px;">person_id, inventory_id, user_id, status</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:center; gap:20px; flex-wrap:wrap; margin-top:20px;">
+            <div style="text-align:center;">
+              <div style="background:#95a5a6;color:#fff;padding:10px;border-radius:8px;font-weight:700;">inventory</div>
+              <div style="font-size:0.8rem;margin-top:4px;">category_id, total_quantity, available_quantity</div>
+            </div>
+            <span class="arrow" style="color:#95a5a6;">N:1</span>
+            <div style="text-align:center;">
+              <div style="background:#95a5a6;color:#fff;padding:10px;border-radius:8px;font-weight:700;">categories</div>
+              <div style="font-size:0.8rem;margin-top:4px;">name, description</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-3" style="margin-top: 24px;">
+          <div class="card">
+            <div class="card-title">Restricciones clave</div>
+            <div class="card-value">synchronize: false</div>
+            <div class="card-desc">Migraciones explícitas, sin sincronización automática del esquema.</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Stock atómico</div>
+            <div class="card-value">available_quantity &gt; 0</div>
+            <div class="card-desc">Reserva condicional que evita sobreventa en aprobaciones concurrentes.</div>
+          </div>
+          <div class="card">
+            <div class="card-title">Documentos Colombia</div>
+            <div class="card-value">CC, TI, RC, CE, PA, PPT</div>
+            <div class="card-desc">Catálogo válido de tipos de documento en backend y frontend.</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <div>Salón TIC — Modelo de datos</div>
+        <div>09 / 10 — Esquema SQL</div>
+      </div>
+    </div>
+
+    <!-- ==================== DIAPOSITIVA 10: CIERRE ==================== -->
+    <div class="slide" id="slide-9">
+      <header>
+        <span class="slide-number">10 / 10</span>
+        <span class="uni-badge">CONCLUSIONES</span>
+      </header>
+      <div class="content center" style="justify-content: center;">
+        <div style="max-width: 700px; margin: 0 auto;">
+          <h2>¿Qué se logró?</h2>
+          <ul style="list-style:none; padding:0; font-size:1.1rem; line-height:2;">
+            <li style="margin:12px 0; display:flex; align-items:flex-start; gap:12px;">
+              <span style="color:var(--success); font-weight:700;">✓</span>
+              <div>Backend NestJS con autenticación JWT, RBAC (admin/user) y CRUD completo.</div>
+            </li>
+            <li style="margin:12px 0; display:flex; align-items:flex-start; gap:12px;">
+              <span style="color:var(--success); font-weight:700;">✓</span>
+              <div>Frontend React con login, registro, dashboard y botones de navegación "volver".</div>
+            </li>
+            <li style="margin:12px 0; display:flex; align-items:flex-start; gap:12px;">
+              <span style="color:var(--success); font-weight:700;">✓</span>
+              <div>Flujo de préstamos con estados pendiente/activo/devuelto y stock atómico.</div>
+            </li>
+            <li style="margin:12px 0; display:flex; align-items:flex-start; gap:12px;">
+              <span style="color:var(--success); font-weight:700;">✓</span>
+              <div>Una sola base de datos MySQL y suite de pruebas Python ejecutable.</div>
+            </li>
+            <li style="margin:12px 0; display:flex; align-items:flex-start; gap:12px;">
+              <span style="color:var(--success); font-weight:700;">✓</span>
+              <div>Documentación C4, deuda técnica, riesgos y este portal de presentación.</div>
+            </li>
+          </ul>
+          <div style="margin-top: 40px; padding: 24px; background: #ecf0f1; border-radius: 12px; border-left: 5px solid var(--primary);">
+            <div style="font-size:0.85rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-weight:700;">Universidad de Putumayo</div>
+            <div style="font-size:1.5rem; font-weight:800; color:var(--primary); margin-top:6px;">Salón TIC — Sistema de Inventario y Préstamos</div>
+            <div style="font-size:0.9rem; color:var(--text-muted); margin-top:10px;">Proyecto de Arquitectura de Software · Clase 05-11-2026</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <div>Salón TIC — Conclusiones</div>
+        <div>10 / 10 — Cierre</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="nav">
+    <button id="btn-prev" onclick="prevSlide()">← Anterior</button>
+    <button id="btn-next" onclick="nextSlide()">Siguiente →</button>
+  </div>
+  <div id="dots"></div>
+
+  <script>
+    const totalSlides = 10;
+    let current = 0;
+
+    function showSlide(index) {
+      // Ocultar todas
+      document.querySelectorAll('.slide').forEach((s, i) => {
+        s.classList.remove('active', 'prev');
+        if (i < index) s.classList.add('prev');
+        else s.classList.remove('prev');
+      });
+      const slide = document.getElementById('slide-' + index);
+      if (slide) slide.classList.add('active');
+
+      // Actualizar botones
+      document.getElementById('btn-prev').disabled = index === 0;
+      document.getElementById('btn-next').disabled = index === totalSlides - 1;
+
+      // Actualizar puntos
+      document.querySelectorAll('#dots span').forEach((d, i) => {
+        d.classList.toggle('active', i === index);
+      });
+
+      current = index;
+    }
+
+    function nextSlide() { if (current < totalSlides - 1) showSlide(current + 1); }
+    function prevSlide() { if (current > 0) showSlide(current - 1); }
+
+    // Teclado
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // Puntos
+    const dotsContainer = document.getElementById('dots');
+    for (let i = 0; i < totalSlides; i++) {
+      const d = document.createElement('span');
+      if (i === 0) d.classList.add('active');
+      d.onclick = () => showSlide(i);
+      dotsContainer.appendChild(d);
+    }
+
+    showSlide(0);
+  </script>
+</body>
+</html>

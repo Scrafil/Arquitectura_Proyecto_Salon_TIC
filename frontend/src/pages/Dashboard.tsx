@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useInventory } from '@/hooks/useInventory';
 import { useLoans } from '@/hooks/useLoans';
 import { usePersons } from '@/hooks/usePersons';
+import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,20 +22,28 @@ import {
 import { cn } from '@/lib/utils';
 
 export function Dashboard() {
-  const { data: items, loading: loadingItems, error: errorItems } = useInventory();
-  const { data: loans, loading: loadingLoans, error: errorLoans } = useLoans();
-  const { data: persons, loading: loadingPersons, error: errorPersons } = usePersons();
+  const { isAdmin } = useAuth();
+  const { data: items, loading: loadingItems } = useInventory();
+  const { data: loans, loading: loadingLoans } = useLoans();
+  const { data: persons, loading: loadingPersons } = usePersons();
 
-  const totalItems = items?.length ?? 0;
-  const availableItems = items?.filter((i) => i.available_quantity > 0).length ?? 0;
-  const unavailableItems = totalItems - availableItems;
-  const activeLoans = loans?.filter((l) => l.status === 'active').length ?? 0;
-  const returnedLoans = loans?.filter((l) => l.status === 'returned').length ?? 0;
-  const overdueLoans = loans?.filter((l) => l.status === 'overdue').length ?? 0;
+  // Cada hook es independiente; si uno falla (p. ej. user sin acceso a /persons),
+  // no debe bloquear el renderizado de las demás tarjetas.
+  const totalUnits = items?.reduce((total, item) => total + item.total_quantity, 0) ?? 0;
+  const availableUnits = items?.reduce((total, item) => total + item.available_quantity, 0) ?? 0;
+  const unavailableItems = items?.filter((item) => item.available_quantity <= 0).length ?? 0;
+  const activeLoans = loans
+    ?.filter((loan) => loan.status === 'active')
+    .reduce((total, loan) => total + loan.quantity, 0) ?? 0;
+  const returnedLoans = loans
+    ?.filter((loan) => loan.status === 'returned')
+    .reduce((total, loan) => total + loan.quantity, 0) ?? 0;
+  const overdueLoans = loans
+    ?.filter((loan) => loan.status === 'overdue')
+    .reduce((total, loan) => total + loan.quantity, 0) ?? 0;
   const totalPersons = persons?.length ?? 0;
 
   const loading = loadingItems || loadingLoans || loadingPersons;
-  const error = errorItems || errorLoans || errorPersons;
 
   if (loading) {
     return (
@@ -57,18 +66,6 @@ export function Dashboard() {
     );
   }
 
-  if (error) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full p-8 text-center">
-        <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-4">
-          <AlertCircle className="h-8 w-8 text-destructive" />
-        </div>
-        <h2 className="text-lg font-semibold text-foreground">Error cargando el resumen</h2>
-        <p className="text-muted-foreground mt-2 max-w-xs">{error.message}</p>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -77,34 +74,34 @@ export function Dashboard() {
           <p className="text-muted-foreground">Estado actual del inventario de stock tecnológico y préstamos.</p>
         </div>
         <div className="flex gap-2">
-          <Link to="/inventory">
-            <Button variant="outline" asChild>
-              <a className="flex items-center gap-2">
+          <Button variant="outline" asChild>
+            <Link to="/inventory">
+              <div className="flex items-center gap-2">
                 <Box className="h-4 w-4" />
                 Ver inventario
-              </a>
-            </Button>
-          </Link>
-          <Link to="/loans">
-            <Button asChild>
-              <a className="flex items-center gap-2">
+              </div>
+            </Link>
+          </Button>
+          <Button asChild>
+            <Link to="/loans">
+              <div className="flex items-center gap-2">
                 <RefreshCcw className="h-4 w-4" />
                 Préstamos
-              </a>
-            </Button>
-          </Link>
+              </div>
+            </Link>
+          </Button>
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Ítems registrados</CardTitle>
-            <CardDescription>Total en inventario</CardDescription>
+            <CardTitle className="text-sm">Unidades inventariadas</CardTitle>
+            <CardDescription>Stock total registrado</CardDescription>
           </CardHeader>
           <CardFooter>
             <div className="flex items-center justify-between">
-              <span className="text-2xl font-bold text-foreground tabular-nums">{totalItems}</span>
+              <span className="text-2xl font-bold text-foreground tabular-nums">{totalUnits}</span>
               <Box className="h-4 w-5 text-muted-foreground shrink-0" />
             </div>
           </CardFooter>
@@ -112,12 +109,12 @@ export function Dashboard() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-sm">Disponibles</CardTitle>
-            <CardDescription>Listos para préstamo</CardDescription>
+            <CardTitle className="text-sm">Unidades disponibles</CardTitle>
+            <CardDescription>Stock listo para préstamo</CardDescription>
           </CardHeader>
           <CardFooter>
             <div className="flex items-center justify-between">
-              <span className="text-2xl font-bold text-success tabular-nums">{availableItems}</span>
+              <span className="text-2xl font-bold text-success tabular-nums">{availableUnits}</span>
               <TrendingUp className="h-4 w-5 text-success shrink-0" />
             </div>
           </CardFooter>
@@ -139,7 +136,7 @@ export function Dashboard() {
         <Card>
           <CardHeader>
             <CardTitle className="text-sm">Préstamos activos</CardTitle>
-            <CardDescription>Ítems prestados</CardDescription>
+            <CardDescription>Unidades prestadas</CardDescription>
           </CardHeader>
           <CardFooter>
             <div className="flex items-center justify-between">
@@ -164,18 +161,20 @@ export function Dashboard() {
           </CardFooter>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Prestatarios</CardTitle>
-            <CardDescription>Personas registradas</CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <div className="flex items-center justify-between">
-              <span className="text-2xl font-bold text-foreground tabular-nums">{totalPersons}</span>
-              <User className="h-4 w-5 text-muted-foreground shrink-0" />
-            </div>
-          </CardFooter>
-        </Card>
+        {isAdmin && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-sm">Prestatarios</CardTitle>
+              <CardDescription>Personas registradas</CardDescription>
+            </CardHeader>
+            <CardFooter>
+              <div className="flex items-center justify-between">
+                <span className="text-2xl font-bold text-foreground tabular-nums">{totalPersons}</span>
+                <User className="h-4 w-5 text-muted-foreground shrink-0" />
+              </div>
+            </CardFooter>
+          </Card>
+        )}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -198,18 +197,22 @@ export function Dashboard() {
                   Registrar préstamo / devolución
                 </Button>
               </Link>
-              <Link to="/persons">
-                <Button variant="outline" className="w-full justify-start gap-2">
-                  <UserPlus className="h-4 w-4" />
-                  Gestionar prestatarios
-                </Button>
-              </Link>
-              <Link to="/categories">
-                <Button variant="outline" className="w-full justify-start gap-2">
-                  <Layers className="h-4 w-4" />
-                  Gestionar categorías
-                </Button>
-              </Link>
+              {isAdmin && (
+                <>
+                  <Link to="/persons">
+                    <Button variant="outline" className="w-full justify-start gap-2">
+                      <UserPlus className="h-4 w-4" />
+                      Gestionar prestatarios
+                    </Button>
+                  </Link>
+                  <Link to="/categories">
+                    <Button variant="outline" className="w-full justify-start gap-2">
+                      <Layers className="h-4 w-4" />
+                      Gestionar categorías
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -222,15 +225,15 @@ export function Dashboard() {
           <CardContent>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Activos</span>
+                <span className="text-sm text-muted-foreground">Unidades activas</span>
                 <Badge variant="default">{activeLoans}</Badge>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Devueltos</span>
+                <span className="text-sm text-muted-foreground">Unidades devueltas</span>
                 <Badge variant="secondary">{returnedLoans}</Badge>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Retrasados</span>
+                <span className="text-sm text-muted-foreground">Unidades retrasadas</span>
                 <Badge variant={overdueLoans > 0 ? 'destructive' : 'success'}>
                   {overdueLoans}
                 </Badge>

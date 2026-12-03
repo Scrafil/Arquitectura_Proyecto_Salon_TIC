@@ -26,6 +26,9 @@ export class Loan {
   @ManyToOne(() => Inventory)
   inventory: Inventory;
 
+  @Column({ type: 'int', default: 1 })
+  quantity: number;
+
   @Column()
   user_id: number; // Usuario que registró el préstamo
 

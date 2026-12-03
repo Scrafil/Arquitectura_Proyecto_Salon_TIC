@@ -3,8 +3,10 @@
 import argparse
 import concurrent.futures
 import csv
+import html
 import json
 import math
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -61,6 +63,83 @@ def percentile(values: list[float], percentile_value: float) -> float:
         return 0.0
     position = max(0, math.ceil(percentile_value * len(ordered)) - 1)
     return ordered[position]
+
+
+def generate_visual_report(results: list[dict], summary: dict, output_dir: Path) -> tuple[Path, Path]:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    chart_path = output_dir / "atam_auth_register_latency.png"
+    x_values = [result["index"] for result in results]
+    y_values = [result["duration_ms"] for result in results]
+    colors = [
+        "#15803d"
+        if result["success"] and result["duration_ms"] < summary["threshold_ms"]
+        else "#dc2626"
+        for result in results
+    ]
+
+    figure, axis = plt.subplots(figsize=(12, 6))
+    axis.scatter(x_values, y_values, c=colors, s=28, alpha=0.8, label="Petición")
+    axis.plot(x_values, y_values, color="#2563eb", alpha=0.25, linewidth=1)
+    axis.axhline(
+        y=summary["threshold_ms"],
+        color="#dc2626",
+        linestyle="--",
+        linewidth=2,
+        label=f"Umbral {summary['threshold_ms']:g} ms",
+    )
+    axis.set(
+        title="ATAM — Latencia de registro concurrente",
+        xlabel="Solicitud",
+        ylabel="Latencia extremo a extremo (ms)",
+    )
+    axis.grid(True, alpha=0.25)
+    axis.legend()
+    figure.tight_layout()
+    figure.savefig(chart_path, dpi=170)
+    plt.close(figure)
+
+    html_path = output_dir / "atam_auth_register_report.html"
+    result_label = (
+        "CUMPLE"
+        if summary["successful_under_threshold"] == summary["requests"]
+        and summary["failed"] == 0
+        else "NO CUMPLE"
+    )
+    metric_rows = "".join(
+        f"<tr><th>{html.escape(label)}</th><td>{value} ms</td></tr>"
+        for label, value in (
+            ("Promedio", summary["latency_ms"]["average"]),
+            ("p50", summary["latency_ms"]["p50"]),
+            ("p95", summary["latency_ms"]["p95"]),
+            ("p99", summary["latency_ms"]["p99"]),
+            ("Máximo", summary["latency_ms"]["max"]),
+        )
+    )
+    report = f"""<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>ATAM — Rendimiento de autenticación</title>
+<style>
+body{{font:16px system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:2rem}}
+main{{max-width:1100px;margin:auto}}section,header{{background:#1e293b;padding:1.5rem;border-radius:14px;margin-bottom:1rem}}
+img{{width:100%;height:auto;background:#fff;border-radius:8px}}table{{border-collapse:collapse;width:100%}}
+th,td{{padding:.7rem;text-align:left;border-bottom:1px solid #475569}}
+.verdict{{font-size:1.4rem;font-weight:800;color:{'#4ade80' if result_label == 'CUMPLE' else '#f87171'}}}
+a{{color:#93c5fd}}
+</style></head><body><main>
+<header><h1>ATAM — Rendimiento de autenticación</h1>
+<p>Escenario: {html.escape(summary['scenario'])} · {summary['requests']} peticiones · concurrencia {summary['concurrency']}</p>
+<p class="verdict">{result_label}: {summary['successful_under_threshold']} / {summary['requests']} peticiones exitosas bajo {summary['threshold_ms']} ms</p></header>
+<section><h2>Latencia por solicitud</h2><img src="{html.escape(chart_path.name)}" alt="Latencia por solicitud frente al umbral"></section>
+<section><h2>Estadísticas</h2><table>{metric_rows}</table>
+<p>Éxitos: {summary['successful']} · Fallos: {summary['failed']} · Bajo umbral: {summary['successful_under_threshold']}</p>
+<p>Datos crudos: <a href="raw_results.csv">CSV</a> · <a href="summary.json">JSON</a></p></section>
+</main></body></html>"""
+    html_path.write_text(report, encoding="utf-8")
+    return chart_path, html_path
 
 
 def main() -> int:
@@ -131,11 +210,25 @@ def main() -> int:
         "csv": str(csv_path),
     }
     json_path = args.output_dir / "summary.json"
+    try:
+        chart_path, html_path = generate_visual_report(
+            results, summary, args.output_dir
+        )
+    except ImportError as error:
+        print(
+            "Falta matplotlib. Instálalo con `python -m pip install -r requirements.txt`.",
+            file=sys.stderr,
+        )
+        return 2
+    summary["chart"] = str(chart_path)
+    summary["html_report"] = str(html_path)
     json_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
     print(json.dumps(summary, indent=2))
     print(f"CSV: {csv_path}")
     print(f"Resumen: {json_path}")
+    print(f"Gráfica X/Y: {chart_path}")
+    print(f"Informe HTML: {html_path}")
     return 0 if len(successful) == args.requests and len(under_threshold) == args.requests else 1
 
 

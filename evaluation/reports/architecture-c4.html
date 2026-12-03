@@ -22,7 +22,7 @@
       user[Persona usuaria / Administrador]
       spa[Frontend SPA&lt;br/&gt;React + TypeScript]
       api[Backend API&lt;br/&gt;NestJS + JWT/Passport]
-      provider[Modelo de persistencia&lt;br/&gt;TypeORM + MySQL]
+      provider[MySQL&lt;br/&gt;Modelo relacional / entidades TypeORM]
       broker[Mensajería opcional&lt;br/&gt;RabbitMQ]
       user --&gt;|HTTPS| spa
       spa --&gt;|REST JSON + JWT Bearer| api
@@ -43,11 +43,11 @@
         authPort --&gt; authAdapter
         usecases --&gt; repositories
       end
-      db[Base SQL configurada]
+      db[MySQL&lt;br/&gt;Persistencia principal]
       mq[Adaptador RabbitMQ opcional]
       browser --&gt;|HTTPS / JSON / JWT| controllers
       authAdapter --&gt; db
       repositories --&gt; db
       usecases -.-&gt; mq</pre></section>
-  <small>Generado: 2026-12-02T15:05:58.199955+00:00. La arquitectura muestra la implementación actual, no una migración hipotética de proveedor.</small>
+  <small>Generado: 2026-12-03T21:52:25.537950+00:00. La arquitectura muestra la implementación actual, no una migración hipotética de proveedor.</small>
 </main></body></html>

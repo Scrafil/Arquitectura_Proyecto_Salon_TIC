@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registro de Riesgos Arquitectónicos — Salón TIC</title>
+  <style>
+    body {
+      font: 15px system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    header {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      color: #fff;
+      padding: 2rem;
+      border-radius: 12px 12px 0 0;
+      margin-bottom: 2rem;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+    header p {
+      margin: 0.5rem 0 0;
+      color: #cbd5e1;
+      font-size: 1rem;
+    }
+    .stats {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      flex: 1;
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      border-left: 4px solid #3b82f6;
+    }
+    .stat-card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+    }
+    .stat-card p {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+    th, td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #475569;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover { background: #f8fafc; }
+    .legend {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .guide {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 2rem;
+    }
+    .guide h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1rem;
+      color: #1e40af;
+    }
+    .guide p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+    .footer {
+      margin-top: 3rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e2e8f0;
+      color: #64748b;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>⚠️ Registro de Riesgos Arquitectónicos</h1>
+      <p>Análisis de riesgos del sistema Salón TIC — niveles, mitigación y responsables</p>
+    </header>
+
+    <div class="stats">
+      <div class="stat-card">
+        <h3>Riesgos Totales</h3>
+        <p>6</p>
+      </div>
+      <div class="stat-card">
+        <h3>Nivel Alto / Crítico</h3>
+        <p>2</p>
+      </div>
+      <div class="stat-card">
+        <h3>Abiertos</h3>
+        <p>2</p>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#7f1d1d"></div> <span>Crítico</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div> <span>Alto</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div> <span>Medio</span></div>
+      <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div> <span>Bajo</span></div>
+    </div>
+
+    <div class="guide">
+      <h3>📖 Cómo leer este reporte</h3>
+      <p>
+        Cada fila representa un riesgo identificado en la arquitectura. La columna
+        <strong>Nivel</strong> combina <strong>Probabilidad</strong> y <strong>Impacto</strong>.
+        Los estados indican si el riesgo está siendo monitoreado, ya tiene mitigación
+        implementada o requiere medición adicional.
+      </p>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Riesgo</th>
+          <th>Descripción</th>
+          <th>Probabilidad</th>
+          <th>Impacto</th>
+          <th>Nivel</th>
+          <th>Mitigación</th>
+          <th>Responsable</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td style="font-weight:bold;color:#1e293b">R-02</td>
+            <td>Escalación de privilegios</td>
+            <td>El registro público o un DTO permite autoasignar el rol admin.</td>
+            <td><span style="color:#94a3b8;font-weight:bold">Media</span></td>
+            <td><span style="color:#94a3b8;font-weight:bold">Crítico</span></td>
+            <td><span style="color:#ef4444;font-weight:bold">Alto</span></td>
+            <td>Asignar user en servidor, bootstrap administrativo controlado y pruebas e2e de RBAC.</td>
+            <td>Backend</td>
+            <td><span style="background:#3b82f620;color:#3b82f6;padding:2px 6px;border-radius:4px;font-size:0.85rem">Mitigación implementada; validar en CI</span></td>
+        </tr>
+        
+        <tr>
+            <td style="font-weight:bold;color:#1e293b">R-03</td>
+            <td>Exposición de datos entre usuarios</td>
+            <td>Endpoints de préstamos o serializadores exponen datos de otra cuenta o hashes de credenciales.</td>
+            <td><span style="color:#94a3b8;font-weight:bold">Media</span></td>
+            <td><span style="color:#94a3b8;font-weight:bold">Crítico</span></td>
+            <td><span style="color:#ef4444;font-weight:bold">Alto</span></td>
+            <td>Filtrar por identidad autenticada, DTOs públicos sin credenciales y pruebas de aislamiento.</td>
+            <td>Backend</td>
+            <td><span style="background:#3b82f620;color:#3b82f6;padding:2px 6px;border-radius:4px;font-size:0.85rem">Mitigación implementada; validar en CI</span></td>
+        </tr>
+        
+        <tr>
+            <td style="font-weight:bold;color:#1e293b">R-01</td>
+            <td>Acoplamiento al proveedor de identidad o persistencia</td>
+            <td>Lógica de negocio o frontend depende directamente de SDKs o modelos específicos del proveedor.</td>
+            <td><span style="color:#94a3b8;font-weight:bold">Media</span></td>
+            <td><span style="color:#94a3b8;font-weight:bold">Alto</span></td>
+            <td><span style="color:#f59e0b;font-weight:bold">Medio</span></td>
+            <td>Aislar proveedores con puertos/adaptadores NestJS y pruebas de contrato.</td>
+            <td>Backend</td>
+            <td><span style="background:#ef444420;color:#ef4444;padding:2px 6px;border-radius:4px;font-size:0.85rem">Abierto</span></td>
+        </tr>
+        
+        <tr>
+            <td style="font-weight:bold;color:#1e293b">R-04</td>
+            <td>Stock inconsistente con operaciones concurrentes</td>
+            <td>Solicitudes simultáneas pueden aprobar más unidades que las disponibles.</td>
+            <td><span style="color:#94a3b8;font-weight:bold">Media</span></td>
+            <td><span style="color:#94a3b8;font-weight:bold">Alto</span></td>
+            <td><span style="color:#f59e0b;font-weight:bold">Medio</span></td>
+            <td>Actualizar stock condicionalmente dentro de transacción y probar aprobación concurrente.</td>
+            <td>Backend</td>
+            <td><span style="background:#f59e0b20;color:#f59e0b;padding:2px 6px;border-radius:4px;font-size:0.85rem">En seguimiento</span></td>
+        </tr>
+        
+        <tr>
+            <td style="font-weight:bold;color:#1e293b">R-05</td>
+            <td>Dependencia externa no disponible</td>
+            <td>Broker o proveedor de persistencia fuera de servicio afecta operaciones críticas.</td>
+            <td><span style="color:#94a3b8;font-weight:bold">Media</span></td>
+            <td><span style="color:#94a3b8;font-weight:bold">Alto</span></td>
+            <td><span style="color:#f59e0b;font-weight:bold">Medio</span></td>
+            <td>Health/readiness, timeouts e idempotencia; no perder consistencia al degradar mensajería.</td>
+            <td>Arquitectura</td>
+            <td><span style="background:#ef444420;color:#ef4444;padding:2px 6px;border-radius:4px;font-size:0.85rem">Abierto</span></td>
+        </tr>
+        
+        <tr>
+            <td style="font-weight:bold;color:#1e293b">R-06</td>
+            <td>Carga de registro supera el umbral ATAM</td>
+            <td>El umbral de registro concurrente aún no se ha medido de extremo a extremo contra MySQL.</td>
+            <td><span style="color:#94a3b8;font-weight:bold">Media</span></td>
+            <td><span style="color:#94a3b8;font-weight:bold">Alto</span></td>
+            <td><span style="color:#f59e0b;font-weight:bold">Medio</span></td>
+            <td>Usar bcrypt nativo asíncrono, consultas de unicidad en una ida a MySQL, pools dimensionados y medir p95/p99 con el runner ATAM sobre MySQL.</td>
+            <td>QA / Backend</td>
+            <td><span style="background:#f59e0b20;color:#f59e0b;padding:2px 6px;border-radius:4px;font-size:0.85rem">Pendiente de medición MySQL</span></td>
+        </tr>
+        </tbody>
+    </table>
+
+    <footer class="footer">
+      <p>Generado por el registro de riesgos — Salón TIC</p>
+    </footer>
+  </div>
+</body>
+</html>

@@ -13,6 +13,7 @@ import { Loan } from '@/types';
 type LoanForm = {
   person_id: string;
   inventory_id: string;
+  quantity: string;
   expected_return_at: string;
 };
 
@@ -55,6 +56,7 @@ export function LoanList() {
   const [newLoan, setNewLoan] = useState<LoanForm>({
     person_id: '',
     inventory_id: '',
+    quantity: '1',
     expected_return_at: '',
   });
 
@@ -67,6 +69,7 @@ export function LoanList() {
   }, [isAdmin, load, loadAvailable, loadPersons]);
 
   const availableItems = items.filter((item) => item.available_quantity > 0);
+  const selectedItem = availableItems.find((item) => item.id === Number(newLoan.inventory_id));
   const personMap = useMemo(
     () => new Map(persons.map((person) => [person.id, person.full_name])),
     [persons],
@@ -91,12 +94,23 @@ export function LoanList() {
     event.preventDefault();
     await create({
       inventory_id: Number(newLoan.inventory_id),
+      quantity: Number(newLoan.quantity),
       ...(isAdmin ? { person_id: Number(newLoan.person_id) } : {}),
       expected_return_at: newLoan.expected_return_at || undefined,
     });
-    setNewLoan({ person_id: '', inventory_id: '', expected_return_at: '' });
+    setNewLoan({ person_id: '', inventory_id: '', quantity: '1', expected_return_at: '' });
     setShowForm(false);
-    await load();
+    await Promise.all([load(), loadAvailable()]);
+  };
+
+  const handleApprove = async (loanId: number) => {
+    await approve(loanId);
+    await loadAvailable();
+  };
+
+  const handleReturn = async (loanId: number) => {
+    await returnItem(loanId);
+    await loadAvailable();
   };
 
   const formatDate = (value: string | null, withTime = false) =>
@@ -135,6 +149,7 @@ export function LoanList() {
             <thead>
               <tr className="border-b border-border">
                 <th className="p-3 text-left font-medium text-muted-foreground">Ítem</th>
+                <th className="p-3 text-right font-medium text-muted-foreground">Cantidad</th>
                 <th className="p-3 text-left font-medium text-muted-foreground">Prestatario</th>
                 <th className="p-3 text-left font-medium text-muted-foreground">Solicitud / salida</th>
                 <th className="p-3 text-left font-medium text-muted-foreground">Devolución prevista</th>
@@ -145,13 +160,13 @@ export function LoanList() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={isAdmin ? 6 : 5} className="p-8">
+                  <td colSpan={isAdmin ? 7 : 6} className="p-8">
                     <SkeletonText className="w-full" />
                   </td>
                 </tr>
               ) : filteredLoans.length === 0 ? (
                 <tr>
-                  <td colSpan={isAdmin ? 6 : 5} className="p-8 text-center text-muted-foreground">
+                  <td colSpan={isAdmin ? 7 : 6} className="p-8 text-center text-muted-foreground">
                     {error ? 'No fue posible cargar los préstamos.' : 'No hay préstamos para mostrar.'}
                   </td>
                 </tr>
@@ -159,6 +174,7 @@ export function LoanList() {
                 filteredLoans.map((loan) => (
                   <tr key={loan.id} className="border-b border-border last:border-0">
                     <td className="p-3">{itemMap.get(loan.inventory_id) ?? `Ítem #${loan.inventory_id}`}</td>
+                    <td className="p-3 text-right font-mono tabular-nums">{loan.quantity}</td>
                     <td className="p-3">{personMap.get(loan.person_id) ?? 'Mi solicitud'}</td>
                     <td className="p-3">{formatDate(loan.checkout_at, true)}</td>
                     <td className="p-3">{formatDate(loan.expected_return_at)}</td>
@@ -169,7 +185,7 @@ export function LoanList() {
                       <td className="space-x-2 p-3 text-right">
                         {loan.status === 'pending' && (
                           <>
-                            <button className="text-primary underline" onClick={() => approve(loan.id)}>
+                            <button className="text-primary underline" onClick={() => handleApprove(loan.id)}>
                               Aprobar
                             </button>
                             <button className="text-destructive underline" onClick={() => reject(loan.id)}>
@@ -178,7 +194,7 @@ export function LoanList() {
                           </>
                         )}
                         {loan.status === 'active' && (
-                          <button className="text-primary underline" onClick={() => returnItem(loan.id)}>
+                          <button className="text-primary underline" onClick={() => handleReturn(loan.id)}>
                             Registrar devolución
                           </button>
                         )}
@@ -235,7 +251,7 @@ export function LoanList() {
                   className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground"
                   value={newLoan.inventory_id}
                   onChange={(event) =>
-                    setNewLoan({ ...newLoan, inventory_id: event.target.value })
+                    setNewLoan({ ...newLoan, inventory_id: event.target.value, quantity: '1' })
                   }
                   required
                 >
@@ -246,6 +262,25 @@ export function LoanList() {
                     </option>
                   ))}
                 </select>
+              </label>
+              <label className="block space-y-1 text-xs text-muted-foreground">
+                Cantidad a solicitar
+                <Input
+                  type="number"
+                  min={1}
+                  max={selectedItem?.available_quantity}
+                  value={newLoan.quantity}
+                  onChange={(event) =>
+                    setNewLoan({ ...newLoan, quantity: event.target.value })
+                  }
+                  disabled={!selectedItem}
+                  required
+                />
+                {selectedItem && (
+                  <span className="block text-xs">
+                    Disponibles: {selectedItem.available_quantity} unidades
+                  </span>
+                )}
               </label>
               <label className="block space-y-1 text-xs text-muted-foreground">
                 Fecha prevista de devolución
